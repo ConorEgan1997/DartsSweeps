@@ -1,0 +1,1642 @@
+{
+ "fixtures": {
+  "draw": [
+   {
+    "a": {
+     "n": "Luke Littler",
+     "s": "1"
+    },
+    "b": {
+     "n": "Christian Kist",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Maik Kuivenhoven",
+     "s": ""
+    },
+    "b": {
+     "n": "Adam Sevada",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Joe Cullen",
+     "s": "32"
+    },
+    "b": {
+     "n": "Tommy Morris",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Scott Williams",
+     "s": ""
+    },
+    "b": {
+     "n": "Jeffrey de Zwaan",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Chris Dobey",
+     "s": "16"
+    },
+    "b": {
+     "n": "Cor Dekker",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ian White",
+     "s": ""
+    },
+    "b": {
+     "n": "Kam Weng Cheng",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Kevin Doets",
+     "s": "17"
+    },
+    "b": {
+     "n": "Dawid Herberg",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Connor Scutt",
+     "s": ""
+    },
+    "b": {
+     "n": "Carl Wilson",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "James Wade",
+     "s": "8"
+    },
+    "b": {
+     "n": "Beau Greaves",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Gabriel Clemens",
+     "s": ""
+    },
+    "b": {
+     "n": "Mal Cuming",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Cameron Menzies",
+     "s": "25"
+    },
+    "b": {
+     "n": "Jack Drayton",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Jeffrey de Graaf",
+     "s": ""
+    },
+    "b": {
+     "n": "David Fidler",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Nathan Aspinall",
+     "s": "9"
+    },
+    "b": {
+     "n": "Jimmy van Schie",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Callan Rydz",
+     "s": ""
+    },
+    "b": {
+     "n": "Kaya Baysal",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Rob Cross",
+     "s": "24"
+    },
+    "b": {
+     "n": "Derek Coulson",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ricardo Pietreczko",
+     "s": ""
+    },
+    "b": {
+     "n": "Daniel Klose",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Luke Humphries",
+     "s": "4"
+    },
+    "b": {
+     "n": "Owen Bates",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Bradley Brooks",
+     "s": ""
+    },
+    "b": {
+     "n": "Paul Krohne",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "William O'Connor",
+     "s": "29"
+    },
+    "b": {
+     "n": "Lihao Wen",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ritchie Edhouse",
+     "s": ""
+    },
+    "b": {
+     "n": "Darius Labanauskas",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Josh Rock",
+     "s": "13"
+    },
+    "b": {
+     "n": "Adam Gawlas",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "James Hurrell",
+     "s": ""
+    },
+    "b": {
+     "n": "Charlie Manby",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Jermaine Wattimena",
+     "s": "20"
+    },
+    "b": {
+     "n": "Jesus Salate",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ricky Evans",
+     "s": ""
+    },
+    "b": {
+     "n": "Darryl Pilgrim",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Jonny Clayton",
+     "s": "5"
+    },
+    "b": {
+     "n": "Joe Hunt",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Cristo Reyes",
+     "s": ""
+    },
+    "b": {
+     "n": "Archie Self",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Andrew Gilding",
+     "s": "28"
+    },
+    "b": {
+     "n": "Lok Yin Lee",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Kim Huybrechts",
+     "s": ""
+    },
+    "b": {
+     "n": "Haruki Muramatsu",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Martin Schindler",
+     "s": "12"
+    },
+    "b": {
+     "n": "Mario Vandenbogaerde",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Karel Sedlacek",
+     "s": ""
+    },
+    "b": {
+     "n": "David Munyua",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Krzysztof Ratajski",
+     "s": "21"
+    },
+    "b": {
+     "n": "Jim Long",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Sebastian Bialecki",
+     "s": ""
+    },
+    "b": {
+     "n": "Christian Perez",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Gian van Veen",
+     "s": "2"
+    },
+    "b": {
+     "n": "Fred Krueger",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Peter Wright",
+     "s": ""
+    },
+    "b": {
+     "n": "Henry Coates",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Daryl Gurney",
+     "s": "31"
+    },
+    "b": {
+     "n": "Andras Borbely",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Mensur Suljovic",
+     "s": ""
+    },
+    "b": {
+     "n": "Stef Kosters",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Danny Noppert",
+     "s": "15"
+    },
+    "b": {
+     "n": "Brayden Hall",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Justin Hood",
+     "s": ""
+    },
+    "b": {
+     "n": "Daniel Larsson",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Gary Anderson",
+     "s": "18"
+    },
+    "b": {
+     "n": "Jurjen van der Velde",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Michael Smith",
+     "s": ""
+    },
+    "b": {
+     "n": "Brody Klinge",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ross Smith",
+     "s": "7"
+    },
+    "b": {
+     "n": "Rusty-Jake Rodriguez",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Rob Owen",
+     "s": ""
+    },
+    "b": {
+     "n": "David Cameron",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Niels Zonneveld",
+     "s": "26"
+    },
+    "b": {
+     "n": "Gary Mawson",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Madars Razma",
+     "s": ""
+    },
+    "b": {
+     "n": "Paolo Nebrida",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Stephen Bunting",
+     "s": "10"
+    },
+    "b": {
+     "n": "Motomu Sakai",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Lukas Wenig",
+     "s": ""
+    },
+    "b": {
+     "n": "Vicky Pruim",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Dirk van Duijvenbode",
+     "s": "23"
+    },
+    "b": {
+     "n": "Rudie van Staden",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Raymond van Barneveld",
+     "s": ""
+    },
+    "b": {
+     "n": "Gemma Hayter",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Gerwyn Price",
+     "s": "3"
+    },
+    "b": {
+     "n": "Raymond Smith",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Alan Soutar",
+     "s": ""
+    },
+    "b": {
+     "n": "Alexander Merkx",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Niko Springer",
+     "s": "30"
+    },
+    "b": {
+     "n": "Tom Bissell",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Brendan Dolan",
+     "s": ""
+    },
+    "b": {
+     "n": "Ryuta Arihara",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ryan Searle",
+     "s": "14"
+    },
+    "b": {
+     "n": "Tom Sykes",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Mickey Mansell",
+     "s": ""
+    },
+    "b": {
+     "n": "Cam Crabtree",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Luke Woodhouse",
+     "s": "19"
+    },
+    "b": {
+     "n": "Ben Robb",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Richard Veenstra",
+     "s": ""
+    },
+    "b": {
+     "n": "Man Lok Leung",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Michael van Gerwen",
+     "s": "6"
+    },
+    "b": {
+     "n": "Jose Marques",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Keane Barry",
+     "s": ""
+    },
+    "b": {
+     "n": "Fallon Sherrock",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Ryan Joyce",
+     "s": "27"
+    },
+    "b": {
+     "n": "Leon Weber",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Mike De Decker",
+     "s": ""
+    },
+    "b": {
+     "n": "Nitin Kumar",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Wessel Nijman",
+     "s": "11"
+    },
+    "b": {
+     "n": "Jamai van den Herik",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Max Hopp",
+     "s": ""
+    },
+    "b": {
+     "n": "Greg Ritchie",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Damon Heta",
+     "s": "22"
+    },
+    "b": {
+     "n": "Anton Ostlund",
+     "s": ""
+    }
+   },
+   {
+    "a": {
+     "n": "Dave Chisnall",
+     "s": ""
+    },
+    "b": {
+     "n": "Lisa Ashton",
+     "s": ""
+    }
+   }
+  ],
+  "scores": {},
+  "wiki": "2027 PDC World Darts Championship"
+ },
+ "main": {
+  "buyIn": 20,
+  "draws": {
+   "int": [],
+   "pdc": [],
+   "pt": []
+  },
+  "participants": [
+   {
+    "id": "hnb8nzcjj7k",
+    "name": "Dixie",
+    "paid": true
+   },
+   {
+    "id": "wngti2ijj7k",
+    "name": "Cheese",
+    "paid": false
+   },
+   {
+    "id": "83b8cqsjj7k",
+    "name": "Oisin",
+    "paid": false
+   },
+   {
+    "id": "v61vqtojj7k",
+    "name": "Pirlo",
+    "paid": true
+   },
+   {
+    "id": "dlogvrfjj7k",
+    "name": "Donal",
+    "paid": false
+   },
+   {
+    "id": "hnmf23hjj7k",
+    "name": "Chopper",
+    "paid": false
+   },
+   {
+    "id": "82soakujj7k",
+    "name": "Rouse",
+    "paid": false
+   },
+   {
+    "id": "6qhciy4jj7k",
+    "name": "Figgy",
+    "paid": false
+   },
+   {
+    "id": "cqig2vojj7k",
+    "name": "Tierno",
+    "paid": false
+   },
+   {
+    "id": "bz6kaokjj7k",
+    "name": "Jared",
+    "paid": false
+   },
+   {
+    "id": "kf44v1bjj7k",
+    "name": "Eoin",
+    "paid": false
+   },
+   {
+    "id": "jr8lp0djj7k",
+    "name": "Gary",
+    "paid": false
+   },
+   {
+    "id": "vulg0e2jj7k",
+    "name": "Andy",
+    "paid": false
+   },
+   {
+    "id": "wa6z4cdjj7k",
+    "name": "Liam",
+    "paid": false
+   },
+   {
+    "id": "qvs36ccjj7k",
+    "name": "Mathew",
+    "paid": false
+   },
+   {
+    "id": "w7z5luk3rxb",
+    "name": "McGov",
+    "paid": false
+   }
+  ],
+  "players": [
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "ensiaqofcav",
+    "name": "Luke Littler"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "rgahlltfcav",
+    "name": "Gian van Veen"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "u9cofmofcav",
+    "name": "Gerwyn Price"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "c5l6vyffcav",
+    "name": "Luke Humphries"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "d6p5upsfcav",
+    "name": "Jonny Clayton"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "m8w607cfcav",
+    "name": "Michael van Gerwen"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "w6k74rcfcav",
+    "name": "Ross Smith"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "29j526pfcav",
+    "name": "James Wade"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "ndasezqfcav",
+    "name": "Nathan Aspinall"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "4fouyg1fcav",
+    "name": "Stephen Bunting"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "1iaypv4fcav",
+    "name": "Wessel Nijman"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "kg2tnekfcav",
+    "name": "Martin Schindler"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "1nnr4a8fcav",
+    "name": "Josh Rock"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "vdnrb68fcav",
+    "name": "Ryan Searle"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "atwhuo8fcav",
+    "name": "Danny Noppert"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "vdl6et7fcav",
+    "name": "Chris Dobey"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "mir2c61fcav",
+    "name": "Kevin Doets"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "cvbgo9sfcav",
+    "name": "Gary Anderson"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "3tykfp4fcav",
+    "name": "Luke Woodhouse"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "0lvifghfcav",
+    "name": "Jermaine Wattimena"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "sagg9w9fcaw",
+    "name": "Krzysztof Ratajski"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "p4y2ootfcaw",
+    "name": "Damon Heta"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "yz9kt2kfcaw",
+    "name": "Dirk van Duijvenbode"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "9a6mw5sfcaw",
+    "name": "Rob Cross"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "6ccgaqffcaw",
+    "name": "Cameron Menzies"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "fbdrkoefcaw",
+    "name": "Niels Zonneveld"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "8ek35idfcaw",
+    "name": "Ryan Joyce"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "mfm9h4bfcaw",
+    "name": "Andrew Gilding"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "y2oixwxfcaw",
+    "name": "William O'Connor"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "isugqw4fcaw",
+    "name": "Niko Springer"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "pkinhyxfcaw",
+    "name": "Daryl Gurney"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "nzwh99yfcaw",
+    "name": "Joe Cullen"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "l6sc4d7fcaw",
+    "name": "Dave Chisnall"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "xv3oyg2fcaw",
+    "name": "Ricardo Pietreczko"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "qz5gqaefcaw",
+    "name": "Mike De Decker"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "6puwlusfcaw",
+    "name": "Peter Wright"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "sxv2zt4fcaw",
+    "name": "Michael Smith"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "220mdlufcaw",
+    "name": "Karel Sedlacek"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "c3v38b6fcaw",
+    "name": "Justin Hood"
+   },
+   {
+    "avg": null,
+    "cat": "pdc",
+    "exit": 0,
+    "id": "9j702tpfcaw",
+    "name": "Jeffrey de Graaf"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "vwuhp19fcaw",
+    "name": "Cristo Reyes"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "dwr2bdmfcaw",
+    "name": "Sebastian Bialecki"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "vsy931ufcaw",
+    "name": "Kim Huybrechts"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "xkyo27rfcaw",
+    "name": "Beau Greaves"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "3hdqhmefcaw",
+    "name": "Maik Kuivenhoven"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "phs4ll1fcaw",
+    "name": "Charlie Manby"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "ycip4iufcaw",
+    "name": "Richard Veenstra"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "f2f5i6hfcaw",
+    "name": "Tom Bissell"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "qlli69ifcaw",
+    "name": "Mickey Mansell"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "h8o2zfnfcaw",
+    "name": "Brendan Dolan"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "ajv0kbdfcaw",
+    "name": "Tom Sykes"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "8kff8yvfcaw",
+    "name": "Mensur Suljovic"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "7x73ccbfcaw",
+    "name": "Tommy Morris"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "y9a8bi7fcaw",
+    "name": "Rob Owen"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "ecvggqjfcaw",
+    "name": "Gabriel Clemens"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "i6bv2ghfcaw",
+    "name": "Max Hopp"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "q90ftonfcaw",
+    "name": "Keane Barry"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "81927jnfcaw",
+    "name": "Bradley Brooks"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "j2hg99ofcaw",
+    "name": "Callan Rydz"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "m62le42fcaw",
+    "name": "James Hurrell"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "0etla9hfcaw",
+    "name": "Connor Scutt"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "gw3f90sfcaw",
+    "name": "Joe Hunt"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "zghjds8fcaw",
+    "name": "Madars Razma"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "fsztpgmfcaw",
+    "name": "Alan Soutar"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "ontls68fcaw",
+    "name": "Darius Labanauskas"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "1k2ycbufcaw",
+    "name": "Scott Williams"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "plr460pfcaw",
+    "name": "Ritchie Edhouse"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "586hdxmfcaw",
+    "name": "Christian Kist"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "vjuil9vfcaw",
+    "name": "Mario Vandenbogaerde"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "0xx0xiifcaw",
+    "name": "Darryl Pilgrim"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "bgx9xctfcaw",
+    "name": "Jimmy van Schie"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "uvmhsxdfcaw",
+    "name": "Ian White"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "bywmfx0fcaw",
+    "name": "Raymond van Barneveld"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "isly880fcaw",
+    "name": "Lukas Wenig"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "ui7yb25fcaw",
+    "name": "Jim Long"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "8vnkq49fcaw",
+    "name": "Adam Gawlas"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "06k1d3tfcaw",
+    "name": "Alexander Merkx"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "dj3j2u2fcaw",
+    "name": "Owen Bates"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "6f3k2alfcaw",
+    "name": "Jurjen van der Velde"
+   },
+   {
+    "avg": null,
+    "cat": "pt",
+    "exit": 0,
+    "id": "w4j0nv7fcaw",
+    "name": "Henry Coates"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "cdhlpgufcaw",
+    "name": "Cam Crabtree"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "85n5c0kfcaw",
+    "name": "Jamai van den Herik"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "32wy0s1fcaw",
+    "name": "Jack Drayton"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ro6tqq4fcaw",
+    "name": "Leon Weber"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "k4r49kmfcaw",
+    "name": "Derek Coulson"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ph1s2qufcaw",
+    "name": "Daniel Klose"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "bxhlvsefcaw",
+    "name": "Archie Self"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "n3m4ukyfcaw",
+    "name": "Lisa Ashton"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "kbfb7y9fcaw",
+    "name": "Fallon Sherrock"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "prig9uvfcaw",
+    "name": "Gemma Hayter"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ma1oiopfcaw",
+    "name": "Vicky Pruim"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "n7bfim1fcaw",
+    "name": "Motomu Sakai"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "2lmzi7zfcaw",
+    "name": "Lihao Wen"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "heq1246fcaw",
+    "name": "Nitin Kumar"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "2tuc5xafcaw",
+    "name": "Paolo Nebrida"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "7qkoggtfcaw",
+    "name": "Kam Weng Cheng"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "jcruc5dfcaw",
+    "name": "Ryuta Arihara"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "u1xkz4efcaw",
+    "name": "Christian Perez"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ejinacofcaw",
+    "name": "Haruki Muramatsu"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "1peoplefcaw",
+    "name": "Lok Yin Lee"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "suovewifcaw",
+    "name": "Man Lok Leung"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "1btx2m6fcaw",
+    "name": "José Marques"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ljaf4vsfcaw",
+    "name": "András Borbély"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "f7pn7c8fcaw",
+    "name": "Carl Wilson"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ojnlc31fcaw",
+    "name": "Gary Mawson"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "s3qzph1fcaw",
+    "name": "David Cameron"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "890rmomfcaw",
+    "name": "Adam Sevada"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "67r88fwfcaw",
+    "name": "Fred Krueger"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "sevvjwqfcaw",
+    "name": "Brayden Hall"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "84wyc5lfcaw",
+    "name": "Jesús Salate"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "eg0z96tfcaw",
+    "name": "Anton Ostlund"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "sy3wzt2fcaw",
+    "name": "Daniel Larsson"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ldetx2lfcaw",
+    "name": "Cor Dekker"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "9xsr0ynfcaw",
+    "name": "Mal Cuming"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "4q3n8a1fcaw",
+    "name": "Raymond Smith"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "6iugxsvfcaw",
+    "name": "Brody Klinge"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "2fvc9ltfcaw",
+    "name": "Ben Robb"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "jpp2iu6fcaw",
+    "name": "David Munyua"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "zou75sofcaw",
+    "name": "Rudie van Staden"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "ic0yrq6fcaw",
+    "name": "Paul Krohne"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "1gbrdnxfcaw",
+    "name": "Dawid Herberg"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "8gsvvn3fcaw",
+    "name": "Stef Kosters"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "kbn1e0jfcaw",
+    "name": "Kaya Baysal"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "k3k62ppfcaw",
+    "name": "David Fidler"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "w1fxm8zfcaw",
+    "name": "Ricky Evans"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "z9fyp7jfcaw",
+    "name": "Jeffrey de Zwaan"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "l9rp9amfcaw",
+    "name": "Greg Ritchie"
+   },
+   {
+    "avg": null,
+    "cat": "int",
+    "exit": 0,
+    "id": "wag0vvgfcaw",
+    "name": "Rusty-Jake Rodriguez"
+   }
+  ],
+  "split": {
+   "int": 25,
+   "overall": 50,
+   "pt": 25
+  },
+  "title": "World Darts Championship Sweepstake"
+ }
+}
