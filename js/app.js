@@ -812,8 +812,10 @@ $('#bRestore').addEventListener('click', async () => {
   save('main'); if (d.fixtures) save('fixtures'); toast('Backup restored');
 });
 $('#wipe').addEventListener('click', async () => {
-  if (!(await ask('Clear participants, players, the draw and results? (The fixtures stay.) Copy a backup first if you want to keep this one.'))) return;
-  S = blankMain(); for (const c of CATS) cursor[c.k] = 0; save('main');
+  if (!(await ask('Clear everything: participants, players, the draw and all fixture scores? The 2026/27 bracket stays loaded. Copy a backup first if you want to keep this one.'))) return;
+  S = blankMain(); F = { ...F, scores: {} }; wikiRows = null; fxAuto = false; autoRound();
+  for (const c of CATS) cursor[c.k] = 0;
+  save('main'); save('fixtures'); toast('Cleared — ready for a new sweepstake');
 });
 
 // admin sign-in
