@@ -687,6 +687,11 @@ $('#bCopy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(txt); toast('Backup copied'); }
   catch { $('#bIn').value = txt; toast('Copy blocked — the backup is in the box below'); }
 });
+$('#bFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#bIn').value = await f.text(); e.target.value = '';
+  toast(`${f.name} loaded — click Restore backup to use it`);
+});
 $('#bRestore').addEventListener('click', async () => {
   let d; try { d = JSON.parse($('#bIn').value); } catch { toast('That backup could not be read'); return; }
   if (!(await ask('Replace everything with this backup?'))) return;

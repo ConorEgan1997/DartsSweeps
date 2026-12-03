@@ -155,7 +155,8 @@
       <h3>Backup</h3>
       <p class="small mute">Copy everything as text to keep somewhere safe, or paste a backup to restore it.</p>
       <div class="row"><button id="bCopy">Copy backup</button></div>
-      <textarea id="bIn" placeholder="Paste a backup here" style="margin-top:10px"></textarea>
+      <label class="small" style="display:block;margin-top:10px">Load a backup file <input type="file" id="bFile" accept=".json,application/json" style="display:block;margin-top:4px"></label>
+      <textarea id="bIn" placeholder="…or paste a backup here" style="margin-top:10px"></textarea>
       <div class="row" style="margin-top:10px"><button id="bRestore">Restore backup</button><button id="wipe" style="color:var(--red)">Start a new sweepstake</button></div>
     </div>
   </div></section>
