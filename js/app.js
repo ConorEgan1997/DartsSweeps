@@ -1,0 +1,743 @@
+import { createStore } from './store.js';
+import { randInt, randFrac } from './rng.js';
+import { Wheel } from './wheel.js';
+import { DRAW_2026_27 } from './draw-2026-27.js';
+
+/* ================================================================ constants */
+const CATS = [
+  { k: 'pdc', l: 'PDC top 40', s: 'PDC' },
+  { k: 'pt', l: 'Pro Tour top 40', s: 'PT' },
+  { k: 'int', l: 'International qualifiers', s: 'INT' },
+];
+const CAT = Object.fromEntries(CATS.map((c) => [c.k, c]));
+const STAGES = [
+  [1, 'Round 1', '#d42a2f', 0], [2, 'Round 2', '#ee7b1c', 0], [3, 'Round 3', '#2e6fd8', 0], [4, 'Round 4', '#7d3fc6', 0],
+  [5, 'Quarter-final', '#f3c816', 1], [6, 'Semi-final', '#e2489c', 0], [7, 'Runner-up', '#b3b6b8', 1], [8, 'Winner', '#2fbf4f', 1],
+].map(([v, l, c, d]) => ({ v, l, c, d }));
+const STAGE = Object.fromEntries(STAGES.map((s) => [s.v, s]));
+const PRIZES = [
+  { k: 'overall', l: 'Overall winner', cat: null },
+  { k: 'pt', l: 'Best Pro Tour pick', cat: 'pt' },
+  { k: 'int', l: 'Best international qualifier', cat: 'int' },
+];
+const RN = [['Round 1', '11–19 Dec'], ['Round 2', '20–23 Dec'], ['Round 3', '27–29 Dec'], ['Round 4', '29–30 Dec'], ['Quarter-finals', 'Fri 1 Jan'], ['Semi-finals', 'Sat 2 Jan'], ['Final', 'Sun 3 Jan']];
+const TO = [3, 3, 4, 4, 5, 6, 7]; // sets needed to win, per round
+const PER = 2; // players per participant per category
+
+const blankMain = () => ({
+  title: 'World Darts Championship Sweepstake', buyIn: 20, split: { overall: 50, pt: 25, int: 25 },
+  participants: [], players: [], draws: { pdc: [], pt: [], int: [] },
+});
+const blankFx = () => ({ draw: [], scores: {} });
+
+/* ================================================================ state */
+let S = blankMain(), F = blankFx();
+let EP = [], PK = [], B = [], DI = {};
+let store = null, admin = false, view = 'standings', fxRound = 0, fxAuto = false;
+let dcat = 'pdc';
+
+/* ================================================================ helpers */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const money = (n) => '€' + (Math.round(n * 100) / 100).toLocaleString('en-IE', { maximumFractionDigits: 2 });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+const pot = () => S.participants.length * (+S.buyIn || 0);
+const partName = (id) => S.participants.find((x) => x.id === id)?.name || '(removed)';
+const rawById = (id) => S.players.find((p) => p.id === id);
+const pById = (id) => EP.find((p) => p.id === id);
+const playerName = (id) => rawById(id)?.name || '(removed)';
+const pickOf = (pid, cat, slot) => PK.find((k) => k.pid === pid && k.cat === cat && k.slot === slot);
+const ownerOf = (plid) => PK.find((k) => k.player === plid);
+const val = (p) => (!p ? -1 : p.exit ? p.exit : 7.5);
+const cmp = (a, b) => val(b) - val(a) || (b?.avg || 0) - (a?.avg || 0);
+const stageTxt = (p) => (p.exit ? STAGE[p.exit].l : 'Still in');
+
+function normalizeMain(d) {
+  const o = Object.assign(blankMain(), d || {});
+  o.split = Object.assign(blankMain().split, o.split || {});
+  for (const k of ['participants', 'players']) if (!Array.isArray(o[k])) o[k] = [];
+  o.draws = Object.assign({ pdc: [], pt: [], int: [] }, o.draws || {});
+  for (const c of CATS) if (!Array.isArray(o.draws[c.k])) o.draws[c.k] = [];
+  o.players.forEach((p) => { p.exit = +p.exit || 0; p.avg = p.avg === '' || p.avg == null ? null : +p.avg; });
+  return o;
+}
+const normalizeFx = (d) => ({ draw: Array.isArray(d?.draw) ? d.draw : [], scores: d?.scores && typeof d.scores === 'object' ? d.scores : {} });
+
+/* ================================================================ fixtures bracket */
+function bracket() {
+  const R = []; let prev = null;
+  for (let r = 0; r < 7; r++) {
+    const n = 64 >> r, ms = [];
+    for (let i = 0; i < n; i++) {
+      const a = r ? prev[2 * i].w : F.draw[i]?.a || null;
+      const b = r ? prev[2 * i + 1].w : F.draw[i]?.b || null;
+      const raw = F.scores[r + '-' + i];
+      const valid = !!(raw && a && b && raw.na === a.n && raw.nb === b.n);
+      const sc = valid ? raw : null;
+      const sa = sc?.a ?? null, sb = sc?.b ?? null;
+      let w = null, l = null;
+      if (sa != null && sb != null) {
+        if (sa >= TO[r] && sa > sb) { w = a; l = b; } else if (sb >= TO[r] && sb > sa) { w = b; l = a; }
+      }
+      ms.push({ r, i, a, b, sa, sb, aa: sc?.aa ?? null, ab: sc?.ab ?? null, w, l, stale: !!raw && !valid && (raw.a != null || raw.b != null) });
+    }
+    R.push(ms); prev = ms;
+  }
+  return R;
+}
+
+/** Work out everything that follows from the stored data. */
+function derive() {
+  // picks, from the recorded draw
+  PK = [];
+  for (const c of CATS) {
+    const count = {};
+    for (const st of S.draws[c.k]) {
+      if (!st.player) continue;
+      count[st.pid] = (count[st.pid] || 0) + 1;
+      PK.push({ pid: st.pid, cat: c.k, slot: count[st.pid], player: st.player });
+    }
+  }
+  // tournament progress, from the fixtures
+  B = bracket(); DI = {};
+  for (const m of B[0]) for (const p of [m.a, m.b]) if (p) DI[norm(p.n)] = { exit: 0, avgs: [] };
+  for (const ms of B) for (const m of ms) {
+    if (m.a && m.aa != null) DI[norm(m.a.n)]?.avgs.push(+m.aa);
+    if (m.b && m.ab != null) DI[norm(m.b.n)]?.avgs.push(+m.ab);
+    if (m.l && DI[norm(m.l.n)]) DI[norm(m.l.n)].exit = m.r === 6 ? 7 : m.r + 1;
+    if (m.w && m.r === 6 && DI[norm(m.w.n)]) DI[norm(m.w.n)].exit = 8;
+  }
+  EP = S.players.map((p) => {
+    const d = DI[norm(p.name)];
+    if (!d) return p;
+    const auto = d.avgs.length > 0;
+    return { ...p, exit: d.exit, avg: auto ? Math.round((d.avgs.reduce((x, y) => x + y, 0) / d.avgs.length) * 100) / 100 : p.avg, linked: true, avgAuto: auto };
+  });
+}
+
+/* ================================================================ prizes */
+function bestFor(pid, cat) {
+  const ps = PK.filter((k) => k.pid === pid && (!cat || k.cat === cat)).map((k) => pById(k.player)).filter(Boolean);
+  ps.sort(cmp); return ps[0];
+}
+function leaders(cat) {
+  const rows = S.participants.map((x) => ({ x, p: bestFor(x.id, cat) })).filter((r) => r.p);
+  rows.sort((a, b) => cmp(a.p, b.p));
+  return rows.length ? rows.filter((r) => cmp(r.p, rows[0].p) === 0) : [];
+}
+function prizeInfo(pr) {
+  const L = leaders(pr.cat);
+  if (!L.length) return { html: '<span style="color:#b9b29e">Draw not made yet</span>', txt: 'Draw not made yet' };
+  const top = L[0].p;
+  const aliveIn = (pid) => PK.some((k) => k.pid === pid && (!pr.cat || k.cat === pr.cat) && pById(k.player) && !pById(k.player).exit);
+  if ((!pr.cat && top.exit !== 8) || (L.length > 4 && !top.exit)) {
+    const n = S.participants.filter((x) => aliveIn(x.id)).length;
+    return { html: `<b>${n}</b> still in with a chance`, txt: `${n} still in with a chance` };
+  }
+  const decided = pr.cat ? !PK.some((k) => k.cat === pr.cat && pById(k.player) && !pById(k.player).exit) : top.exit === 8;
+  const tag = decided ? (L.length > 1 ? '<span class="tag">Tied</span>' : '<span class="tag won">Won</span>') : '<span class="tag">Leading</span>';
+  return {
+    html: L.map((r) => `<b>${esc(r.x.name)}</b> · ${esc(r.p.name)} <span style="color:#b9b29e">${esc(stageTxt(r.p))}${r.p.avg ? ' · avg ' + esc(r.p.avg) : ''}</span>`).join('<br>') + ' ' + tag,
+    txt: (decided ? '' : 'Leading: ') + L.map((r) => `${r.x.name} (${r.p.name}, ${stageTxt(r.p)}${r.p.avg ? ', avg ' + r.p.avg : ''})`).join('; '),
+  };
+}
+
+/* ================================================================ render */
+function render() {
+  derive();
+  $('#title').textContent = S.title; document.title = S.title;
+  $('#pot').textContent = money(pot());
+  $('#potSub').textContent = `${S.participants.length} entries × ${money(+S.buyIn || 0)}`;
+  $('#prizes').innerHTML = PRIZES.map((pr) => {
+    const i = prizeInfo(pr);
+    return `<div class="prize"><div class="amt">${money((pot() * (+S.split[pr.k] || 0)) / 100)}</div><div class="lbl">${pr.l}</div><div class="who">${i.html}</div></div>`;
+  }).join('');
+  renderGrid();
+  renderFixtures();
+  renderDrawInfo();
+  if (admin) { renderResults(); renderParts(); renderPlayers(); renderSettings(); }
+}
+
+function cell(p) {
+  if (!p) return '<td class="empty">—</td>';
+  const av = p.avg ? `<span class="av">${esc(p.avg)}</span>` : '';
+  if (!p.exit) return `<td class="alive" title="Still in">${esc(p.name)}${av}</td>`;
+  const s = STAGE[p.exit];
+  return `<td class="pk${s.d ? ' dk' : ''}" style="background:${s.c}" title="${esc(s.l)}">${esc(p.name)}${av}</td>`;
+}
+function renderGrid() {
+  if (!S.participants.length) {
+    $('#grid').innerHTML = `<div class="empty-state">${admin ? 'Add participants and players, then run the draw.' : "The sweepstake hasn't been set up yet."}</div>`;
+    $('#legend').innerHTML = ''; return;
+  }
+  const heads = CATS.flatMap((c) => [c.s + ' 1', c.s + ' 2']);
+  const body = S.participants.map((x) => {
+    let alive = 0;
+    const tds = CATS.flatMap((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl), p = k && pById(k.player); if (p && !p.exit) alive++; return cell(p); })).join('');
+    return `<tr><td class="nm">${esc(x.name)}</td>${tds}<td class="num">${PK.some((k) => k.pid === x.id) ? alive : '—'}</td></tr>`;
+  }).join('');
+  $('#grid').innerHTML = `<div class="scroll"><table class="grid"><thead><tr><th>Name</th>${heads.map((h) => `<th>${h}</th>`).join('')}<th>Still in</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  $('#legend').innerHTML = '<span><i style="background:var(--alive);border:1px solid var(--line)"></i>Still in</span>' +
+    STAGES.map((s) => `<span><i style="background:${s.c}"></i>${s.v >= 7 ? s.l : s.l + ' exit'}</span>`).join('');
+}
+
+/* ================================================================ fixtures view */
+function ownMap() {
+  const o = {};
+  for (const k of PK) { const p = rawById(k.player); if (p) { const n = norm(p.name); o[n] = (o[n] ? o[n] + ', ' : '') + partName(k.pid); } }
+  return o;
+}
+const surname = (p) => (p ? p.n.split(' ').slice(-1)[0] : 'TBD');
+function tbdLabel(r, i, side) {
+  const pm = B[r - 1][2 * i + side];
+  return pm.a || pm.b ? `Winner of ${surname(pm.a)} / ${surname(pm.b)}` : 'To be decided';
+}
+function plRow(m, side, own) {
+  const p = side ? m.b : m.a, s = side ? m.sb : m.sa, av = side ? m.ab : m.aa;
+  const cls = m.w && p ? (m.w === p ? 'win' : 'lose') : '';
+  const o = p && own[norm(p.n)];
+  const nm = p ? `<span class="nm">${esc(p.n)}${o ? `<span class="own">${esc(o)}</span>` : ''}</span>` : `<span class="nm tbd">${esc(tbdLabel(m.r, m.i, side))}</span>`;
+  const right = admin && m.a && m.b
+    ? `<span class="ins"><input class="a" data-k="${side ? 'ab' : 'aa'}" type="number" step="0.01" min="0" max="180" inputmode="decimal" placeholder="avg" value="${av ?? ''}" aria-label="${esc(p.n)} average"><input class="s" data-k="${side ? 'b' : 'a'}" type="number" min="0" max="${TO[m.r]}" inputmode="numeric" value="${s ?? ''}" aria-label="${esc(p.n)} sets"></span>`
+    : `<span class="sc">${av != null ? `<span class="mavg">avg ${esc(av)}</span> ` : ''}${s ?? ''}</span>`;
+  return `<div class="pl ${cls}"><span class="sd">${p?.s ? esc(p.s) : ''}</span>${nm}${right}</div>`;
+}
+function matchHTML(m, own) {
+  return `<div class="match${m.w ? ' done' : ''}${m.stale ? ' stale' : ''}" data-r="${m.r}" data-i="${m.i}">${plRow(m, 0, own)}${plRow(m, 1, own)}${m.stale && admin ? '<div class="small" style="color:#ee7b1c">An earlier result changed — enter this score again.</div>' : ''}</div>`;
+}
+let fxStale = false, fxTyping = false;
+function renderFixtures() {
+  // Never rebuild the list under someone typing scores: wait until they leave it.
+  if (fxTyping || $('#fxList').contains(document.activeElement)) { fxStale = true; return; }
+  fxStale = false;
+  $('#rtabs').innerHTML = RN.map(([l, d], r) => {
+    const done = B[r] ? B[r].filter((m) => m.w).length : 0;
+    return `<button data-r="${r}" class="${r === fxRound ? 'on' : ''}">${l}<small>${d} · ${done}/${64 >> r}</small></button>`;
+  }).join('');
+  $('#fxNote').textContent = `${RN[fxRound][0]}: first to ${TO[fxRound]} sets.` +
+    (admin ? ' Type the sets for each player. The winner moves on and the sweepstake updates by itself. Averages are optional and feed the tie-breaker.' : '');
+  const own = ownMap();
+  if (admin && F.draw.length === 64 && S.players.length) {
+    const miss = S.players.filter((p) => !DI[norm(p.name)]).map((p) => p.name);
+    $('#fxWarn').innerHTML = miss.length ? `<div class="warn"><b>${miss.length} sweepstake player${miss.length > 1 ? 's' : ''} not found in the draw</b>, so their results won't update by themselves: ${miss.map(esc).join(', ')}. Check the spelling on the Players tab.</div>` : '';
+  } else $('#fxWarn').innerHTML = '';
+  if (F.draw.length !== 64) {
+    $('#fxList').innerHTML = `<div class="empty-state">${admin ? 'Load the World Championship draw from Settings.' : 'Fixtures coming soon.'}</div>`;
+    return;
+  }
+  const q = norm($('#fq').value), only = $('#fown').checked, n = 64 >> fxRound;
+  let html = '', lastQ = null, shown = 0;
+  for (const m of B[fxRound]) {
+    const ps = [m.a, m.b].filter(Boolean);
+    if (q && !ps.some((p) => norm(p.n).includes(q))) continue;
+    if (only && !ps.some((p) => own[norm(p.n)])) continue;
+    const qt = n >= 4 ? Math.floor(m.i / (n / 4)) : -1;
+    if (qt !== lastQ) {
+      if (lastQ !== null) html += '</div>';
+      html += (qt >= 0 ? `<div class="qhead">Quarter ${qt + 1}</div>` : '<div style="height:6px"></div>') + '<div class="mlist">';
+      lastQ = qt;
+    }
+    html += matchHTML(m, own); shown++;
+  }
+  $('#fxList').innerHTML = shown ? html + '</div>' : '<div class="empty-state">No matches for that search.</div>';
+}
+/** Update one match card in place (keeps the cursor where it is while typing scores). */
+function patchCard(card, m) {
+  card.classList.toggle('done', !!m.w);
+  card.classList.toggle('stale', m.stale);
+  const rows = card.querySelectorAll('.pl');
+  [m.a, m.b].forEach((p, i) => {
+    rows[i].classList.toggle('win', !!(m.w && m.w === p));
+    rows[i].classList.toggle('lose', !!(m.w && m.w !== p));
+  });
+}
+function autoRound() {
+  if (fxAuto || F.draw.length !== 64) return;
+  fxAuto = true; derive();
+  const r = B.findIndex((ms) => ms.some((m) => m.a && m.b && !m.w));
+  fxRound = r < 0 ? 6 : r;
+}
+
+/* ================================================================ draw (two wheels) */
+const wP = new Wheel($('#wP'), { ring: ['#1d8a4b', '#d42a2f'], empty: 'Everyone has two' });
+const wL = new Wheel($('#wL'), { ring: ['#d42a2f', '#1d8a4b'], empty: 'No players left' });
+const cursor = { pdc: null, pt: null, int: null }; // actions already shown on screen
+let animating = false, replaying = false, stopReq = false, holdWheels = false;
+
+const steps = (cat) => S.draws[cat];
+const doneCount = (cat, pid) => steps(cat).filter((s) => s.pid === pid && s.player).length;
+const eligible = (cat) => S.participants.filter((x) => doneCount(cat, x.id) < PER);
+function pool(cat) {
+  const used = new Set(steps(cat).map((s) => s.player).filter(Boolean));
+  return S.players.filter((p) => p.cat === cat && !used.has(p.id));
+}
+const pending = (cat) => { const st = steps(cat), l = st[st.length - 1]; return l && !l.player ? l : null; };
+const totalActions = (cat) => steps(cat).reduce((n, s) => n + 1 + (s.player ? 1 : 0), 0);
+function actionAt(cat, a) {
+  let n = 0;
+  for (const s of steps(cat)) {
+    if (a === n) return { s, kind: 'p' };
+    n++;
+    if (s.player) { if (a === n) return { s, kind: 'l' }; n++; }
+  }
+  return null;
+}
+
+function renderDrawInfo() {
+  $('#dcat').innerHTML = CATS.map((c) => `<button role="tab" aria-selected="${c.k === dcat}" data-c="${c.k}" class="${c.k === dcat ? 'on' : ''}">${c.s}</button>`).join('');
+  const c = CAT[dcat], st = steps(dcat);
+  const pend = pending(dcat);
+  $('#dHint').textContent = `${c.l}: wheel 1 picks a participant, wheel 2 picks their player. A participant leaves wheel 1 once they have two; a darts player leaves wheel 2 as soon as they're drawn.`;
+  // only list what has been shown on the wheels so far (matters during a replay or live animation)
+  const lim = cursor[dcat] ?? totalActions(dcat);
+  let a = 0, made = 0; const items = [];
+  for (let i = 0; i < st.length && a < lim; i++) {
+    const s = st[i]; a++;
+    if (s.player && a < lim) {
+      a++; made++;
+      items.push(`<li><span class="n">${made}</span><span><b>${esc(partName(s.pid))}</b> · ${esc(playerName(s.player))}</span></li>`);
+    } else items.push(`<li class="pend"><span class="n">${made + 1}</span><span><b>${esc(partName(s.pid))}</b> · player to come…</span></li>`);
+  }
+  $('#dList').innerHTML = items.join('') || '<li class="mute" style="display:block">No picks yet.</li>';
+  const need = S.participants.length * PER;
+  $('#dBar').style.width = need ? Math.min(100, (made / need) * 100) + '%' : '0';
+  $('#dCount').textContent = need ? `${made} of ${need} ${c.s} picks made` : 'No participants yet';
+  // owner controls
+  $('#dOwner').hidden = !admin;
+  if (admin) {
+    const pl = pool(dcat).length, el = eligible(dcat).length;
+    const spin = $('#spin');
+    if (pend) spin.textContent = `Spin for ${partName(pend.pid)}'s player`;
+    else if (!el) spin.textContent = `${c.s} draw complete`;
+    else spin.textContent = 'Spin for a participant';
+    spin.disabled = animating || (!pend && (!el || !pl)) || (pend && !pl);
+    $('#undo').disabled = animating || !st.length;
+    $('#resetCat').disabled = animating || !st.length;
+  }
+  $('#replay').disabled = animating || !st.length;
+  $('#stopReplay').hidden = !replaying;
+  $('#wPcap').textContent = `${eligible(dcat).length} still to get two`;
+  $('#wLcap').textContent = `${pool(dcat).length} ${c.s} players left`;
+  if (!animating && !holdWheels) idleWheels();
+}
+function idleWheels() {
+  const pend = pending(dcat);
+  const el = eligible(dcat);
+  wP.setItems(el.map((x) => x.name), pend ? el.findIndex((x) => x.id === pend.pid) : -1);
+  wL.setItems(pool(dcat).map((p) => p.name));
+  $('#dRes').innerHTML = pend ? `<b>${esc(partName(pend.pid))}</b> is up — their player is next` : (steps(dcat).length ? 'Ready for the next spin' : 'Waiting for the draw to start');
+}
+
+async function animateAction(act, speed) {
+  const { s, kind } = act;
+  if (kind === 'p') {
+    wP.setItems(s.pw.map(partName));
+    wL.setItems((s.lw || pool(dcat).map((p) => p.id)).map(playerName));
+    $('#dRes').textContent = 'Spinning for a participant…';
+    await wP.spinTo(s.pi, s.pf, speed);
+    $('#dRes').innerHTML = `<b>${esc(partName(s.pid))}</b> is up — spinning for their player next`;
+  } else {
+    wL.setItems(s.lw.map(playerName));
+    $('#dRes').innerHTML = `Spinning for <b>${esc(partName(s.pid))}</b>…`;
+    await wL.spinTo(s.li, s.lf, speed);
+    $('#dRes').innerHTML = `<b>${esc(partName(s.pid))}</b> draws <b>${esc(playerName(s.player))}</b>`;
+  }
+}
+
+/** Show any spins that haven't been animated yet (owner's own, live ones from the database, or a replay). */
+async function catchUp(speed) {
+  if (animating) return;
+  animating = true; let shown = 0;
+  try {
+    for (;;) {
+      const cat = dcat, tot = totalActions(cat);
+      if (cursor[cat] == null || cursor[cat] > tot) cursor[cat] = tot;
+      if (stopReq || cursor[cat] >= tot) break;
+      if (!replaying && tot - cursor[cat] > 6) cursor[cat] = tot - 1; // far behind (e.g. phone was asleep): just show the latest
+      renderDrawInfo();
+      const act = actionAt(cat, cursor[cat]);
+      // live: same speed the organiser used; replay: the speed the viewer picked
+      await animateAction(act, replaying ? speed : (act.kind === 'p' ? act.s.sp : act.s.sp2) || 'quick');
+      cursor[cat]++; shown++;
+      if (replaying && speed !== 'instant') await sleep(speed === 'full' ? 1100 : 450);
+    }
+  } finally {
+    if (stopReq) cursor[dcat] = totalActions(dcat);
+    animating = false; replaying = false; stopReq = false;
+    holdWheels = shown > 0;
+    renderDrawInfo();
+  }
+}
+
+async function ownerSpin() {
+  if (!admin || animating) return;
+  const cat = dcat, c = CAT[cat], st = steps(cat), pend = pending(cat);
+  holdWheels = false;
+  if (pend) {
+    const lw = pool(cat).map((p) => p.id);
+    if (!lw.length) { toast(`No ${c.s} players left on the wheel — add more on the Players tab.`); return stopAuto(); }
+    const li = randInt(lw.length);
+    Object.assign(pend, { lw, li, lf: randFrac(), player: lw[li], at2: Date.now(), sp2: $('#speed').value });
+  } else {
+    const pw = eligible(cat).map((x) => x.id);
+    if (!pw.length) { toast(`Everyone has two ${c.s} players.`); return stopAuto(); }
+    if (!pool(cat).length) { toast(`No ${c.s} players left on the wheel.`); return stopAuto(); }
+    const pi = randInt(pw.length);
+    st.push({ pid: pw[pi], pw, pi, pf: randFrac(), player: null, at: Date.now(), sp: $('#speed').value });
+  }
+  save('main');
+  await catchUp();
+  if ($('#auto').checked && view === 'draw' && dcat === cat && (pending(cat) || (eligible(cat).length && pool(cat).length))) {
+    await sleep({ full: 1200, quick: 600, instant: 200 }[$('#speed').value] || 600);
+    if ($('#auto').checked) ownerSpin();
+  } else stopAuto();
+}
+const stopAuto = () => { $('#auto').checked = false; };
+
+/** New data arrived: animate new spins in the category on screen; jump the others to the end. */
+function syncDrawCursors() {
+  for (const c of CATS) {
+    if (c.k === dcat && view === 'draw') continue;
+    if (!replaying || c.k !== dcat) cursor[c.k] = totalActions(c.k);
+  }
+  if (view === 'draw' && !replaying) catchUp();
+}
+
+/* ================================================================ admin pages */
+function renderResults() {
+  const q = $('#rq').value.trim().toLowerCase(), cat = $('#rcat').value, only = $('#ronly').checked;
+  const rows = EP.filter((p) => (!cat || p.cat === cat) && (!q || p.name.toLowerCase().includes(q)) && (!only || ownerOf(p.id)))
+    .sort((a, b) => CATS.findIndex((c) => c.k === a.cat) - CATS.findIndex((c) => c.k === b.cat) || a.name.localeCompare(b.name));
+  const opts = (p) => `<option value="0"${!p.exit ? ' selected' : ''}>Still in</option>` + STAGES.map((s) => `<option value="${s.v}"${p.exit === s.v ? ' selected' : ''}>${s.v >= 7 ? s.l : 'Out in ' + s.l}</option>`).join('');
+  $('#rbody').innerHTML = rows.map((p) => {
+    const o = ownerOf(p.id);
+    return `<tr data-id="${esc(p.id)}"><td><span class="swatch" style="background:${p.exit ? STAGE[p.exit].c : 'transparent'};border:1px solid var(--line)"></span><b>${esc(p.name)}</b></td><td class="small mute">${CAT[p.cat].s}</td><td class="small">${o ? esc(partName(o.pid)) : '<span class="mute">—</span>'}</td><td><select class="stage" aria-label="Stage for ${esc(p.name)}"${p.linked ? ' disabled' : ''}>${opts(p)}</select>${p.linked ? '<div class="small mute">From fixtures</div>' : ''}</td><td style="text-align:right"><input class="avg" type="number" step="0.01" min="0" max="180" inputmode="decimal" placeholder="avg" value="${p.avg ?? ''}" aria-label="Average for ${esc(p.name)}"${p.avgAuto ? ' disabled title="Worked out from match averages"' : ''}></td></tr>`;
+  }).join('') || '<tr><td colspan="5" class="mute">No players match.</td></tr>';
+}
+function renderParts() {
+  if ($('#plist').contains(document.activeElement)) return;
+  const unpaid = S.participants.filter((x) => !x.paid).length;
+  $('#partSub').textContent = `${S.participants.length} participants · pot ${money(pot())}${unpaid ? ` · ${unpaid} not marked paid` : ''}`;
+  $('#plist').innerHTML = S.participants.map((x) => `<li data-id="${esc(x.id)}"><input class="pname" value="${esc(x.name)}" aria-label="Name" style="flex:1"><label class="row small" style="gap:6px"><input type="checkbox" class="paid"${x.paid ? ' checked' : ''} style="min-height:0;width:20px;height:20px"> Paid</label><button class="x pdel" aria-label="Remove ${esc(x.name)}">Remove</button></li>`).join('');
+}
+function renderPlayers() {
+  if ($('#pcols').contains(document.activeElement) && document.activeElement.tagName !== 'BUTTON') return;
+  const need = S.participants.length * PER;
+  const used = new Set(S.players.map((p) => norm(p.name)));
+  $('#drawNames').innerHTML = F.draw.flatMap((m) => [m.a, m.b]).filter((p) => !used.has(norm(p.n))).map((p) => `<option value="${esc(p.n)}">`).join('');
+  $('#pcols').innerHTML = CATS.map((c) => {
+    const ps = S.players.filter((p) => p.cat === c.k), cl = need ? (ps.length >= need ? 'ok' : 'bad') : '';
+    return `<div class="card" data-cat="${c.k}"><h3>${c.l}</h3><div class="count ${cl}">${ps.length} added${need ? ` · ${need} needed for the draw` : ''}</div>
+      <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="pone" list="drawNames" placeholder="Type a name" aria-label="Add a ${c.s} player" style="flex:1"><button class="go plone">Add</button></div>
+      <details style="margin-top:8px"><summary class="small">Paste several</summary><textarea class="padd" placeholder="One player per line" style="margin-top:8px"></textarea><button class="go pladd" style="margin-top:8px">Add to ${c.s}</button></details>
+      <ul class="list">${ps.map((p) => `<li data-id="${esc(p.id)}"><span>${esc(p.name)}${!DI[norm(p.name)] && F.draw.length ? ' <span class="small" style="color:#ee7b1c">not in draw</span>' : ''}${ownerOf(p.id) ? ` <span class="small mute">· ${esc(partName(ownerOf(p.id).pid))}</span>` : ''}</span><button class="x pldel" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul></div>`;
+  }).join('');
+}
+function drawText() { return F.draw.map((m) => `${m.a.s ? '(' + m.a.s + ') ' : ''}${m.a.n} v ${m.b.s ? '(' + m.b.s + ') ' : ''}${m.b.n}`).join('\n'); }
+function renderSettings() {
+  if (document.activeElement !== $('#dIn')) $('#dIn').value = drawText();
+  if ($('#setMain').contains(document.activeElement)) return;
+  $('#sTitle').value = S.title; $('#sBuy').value = S.buyIn;
+  $('#sO').value = S.split.overall; $('#sP').value = S.split.pt; $('#sI').value = S.split.int;
+  splitNote();
+}
+function splitNote() {
+  const t = (+$('#sO').value || 0) + (+$('#sP').value || 0) + (+$('#sI').value || 0);
+  $('#splitNote').textContent = t === 100 ? 'Splits add up to 100%.' : `Splits add up to ${t}% — they should total 100%.`;
+  $('#splitNote').style.color = t === 100 ? 'var(--green)' : 'var(--red)';
+}
+function standingsText() {
+  const L = [S.title, `Pot: ${money(pot())} (${S.participants.length} × ${money(+S.buyIn || 0)})`, ''];
+  PRIZES.forEach((pr) => L.push(`${pr.l} (${money((pot() * (+S.split[pr.k] || 0)) / 100)}): ${prizeInfo(pr).txt}`));
+  L.push('');
+  S.participants.forEach((x) => {
+    const ps = CATS.flatMap((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl), p = k && pById(k.player); return p ? `${p.name} (${p.exit ? STAGE[p.exit].l : 'in'})` : '-'; }));
+    L.push(`${x.name}: ${ps.join(', ')}`);
+  });
+  L.push('', location.href.split('#')[0]);
+  return L.join('\n');
+}
+
+/* ================================================================ saving & loading */
+const W = {
+  main: { dirty: false, writing: false, pend: false, body: () => S },
+  fixtures: { dirty: false, writing: false, pend: false, body: () => F },
+};
+function setStatus(t) { $('#status').textContent = t; }
+function save(id) {
+  render();
+  if (!admin) return;
+  const w = W[id]; w.dirty = true;
+  if (!w.writing) flush(id);
+}
+async function flush(id) {
+  const w = W[id]; w.writing = true; setStatus('Saving…');
+  while (w.dirty) {
+    w.dirty = false;
+    const body = JSON.parse(JSON.stringify(w.body()));
+    try { await store.save(id, body); }
+    catch (e) {
+      await sleep(800 + Math.random() * 800);
+      try { await store.save(id, body); }
+      catch (e2) { toast('Could not save — check your connection. ' + (e2?.message || '')); setStatus('Not saved'); w.writing = false; return; }
+    }
+  }
+  w.writing = false; setStatus(store.mode === 'local' ? 'Saved in this browser only' : 'All changes saved');
+  if (w.pend) { w.pend = false; refresh(id); }
+}
+async function refresh(id) {
+  const w = W[id];
+  if (w && (w.writing || w.dirty)) { w.pend = true; return; }
+  try {
+    const d = await store.load(id);
+    if (w && (w.writing || w.dirty)) { w.pend = true; return; }
+    if (id === 'main') S = normalizeMain(d);
+    else if (id === 'fixtures') { F = normalizeFx(d); autoRound(); }
+    render();
+    if (id === 'main') syncDrawCursors();
+  } catch (e) { setStatus('Could not load the latest — retrying'); setTimeout(() => refresh(id), 5000); }
+}
+
+/* ================================================================ ui helpers */
+let tm;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(tm); tm = setTimeout(() => el.classList.remove('on'), 4000); }
+function ask(text) {
+  return new Promise((res) => {
+    $('#mText').textContent = text; $('#modal').classList.add('on'); $('#mYes').focus();
+    const done = (v) => { $('#modal').classList.remove('on'); $('#mYes').onclick = $('#mNo').onclick = null; res(v); };
+    $('#mYes').onclick = () => done(true); $('#mNo').onclick = () => done(false);
+  });
+}
+function show(v) {
+  if (!admin && $(`#tabs button[data-v="${v}"]`)?.classList.contains('adm')) v = 'standings';
+  view = v;
+  $$('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
+  $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  if (v === 'draw') { requestAnimationFrame(() => { wP.draw(); wL.draw(); }); catchUp(); }
+}
+function setAdmin(on) {
+  admin = on;
+  $$('#tabs .adm').forEach((b) => (b.hidden = !on));
+  document.body.classList.toggle('is-admin', on);
+  if (!on && $(`#tabs button[data-v="${view}"]`)?.classList.contains('adm')) show('standings');
+  render();
+}
+
+/* ================================================================ events */
+$('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
+addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && $('#v-' + v)) show(v); });
+$('#copyTxt').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(standingsText()); toast('Standings copied — paste them into the group chat'); }
+  catch { toast('Copy was blocked by the browser'); }
+});
+
+// fixtures
+$('#rtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (b) { fxRound = +b.dataset.r; renderFixtures(); } });
+$('#fq').addEventListener('input', renderFixtures);
+$('#fown').addEventListener('change', renderFixtures);
+$('#fxList').addEventListener('change', (e) => {
+  const inp = e.target.closest('input[data-k]'), card = e.target.closest('.match');
+  if (!inp || !card || !admin) return;
+  const m = B[+card.dataset.r][+card.dataset.i];
+  if (!m || !m.a || !m.b) return;
+  const key = m.r + '-' + m.i, cur = F.scores[key];
+  const base = cur && cur.na === m.a.n && cur.nb === m.b.n ? { ...cur } : { na: m.a.n, nb: m.b.n };
+  const k = inp.dataset.k, v = inp.value.trim();
+  if (v === '') base[k] = null;
+  else if (k === 'a' || k === 'b') { base[k] = Math.max(0, Math.min(TO[m.r], Math.round(+v) || 0)); inp.value = base[k]; }
+  else base[k] = Math.round(Math.max(0, Math.min(180, +v || 0)) * 100) / 100;
+  const sc = { ...F.scores };
+  if (['a', 'b', 'aa', 'ab'].every((x) => base[x] == null)) delete sc[key]; else sc[key] = base;
+  F = { ...F, scores: sc };
+  fxTyping = true; // the browser may have dropped focus mid-Tab; don't rebuild the list now
+  save('fixtures');
+  patchCard(card, B[m.r][m.i]);
+  setTimeout(() => { fxTyping = false; if (!$('#fxList').contains(document.activeElement)) renderFixtures(); }, 0);
+});
+$('#fxList').addEventListener('focusout', (e) => {
+  if (fxStale && !$('#fxList').contains(e.relatedTarget)) setTimeout(() => { if (!$('#fxList').contains(document.activeElement)) renderFixtures(); }, 0);
+});
+
+// draw
+$('#dcat').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b || animating) return;
+  dcat = b.dataset.c; cursor[dcat] = totalActions(dcat); holdWheels = false; stopAuto(); renderDrawInfo();
+});
+$('#spin').addEventListener('click', ownerSpin);
+$('#auto').addEventListener('change', (e) => { if (e.target.checked && !animating) ownerSpin(); });
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && view === 'draw' && admin && !e.target.closest('input,textarea,select,button,a')) { e.preventDefault(); ownerSpin(); }
+});
+$('#undo').addEventListener('click', async () => {
+  const st = steps(dcat), l = st[st.length - 1]; if (!l) return;
+  const what = l.player ? `${partName(l.pid)}'s pick of ${playerName(l.player)}` : `the spin that picked ${partName(l.pid)}`;
+  if (!(await ask(`Undo ${what}? It stays out of the replay.`))) return;
+  if (l.player) { delete l.player; delete l.lw; delete l.li; delete l.lf; delete l.at2; } else st.pop();
+  cursor[dcat] = totalActions(dcat); holdWheels = false; save('main');
+});
+$('#resetCat').addEventListener('click', async () => {
+  if (!(await ask(`Clear every ${CAT[dcat].s} pick and start that draw again?`))) return;
+  S.draws[dcat] = []; cursor[dcat] = 0; holdWheels = false; stopAuto(); save('main');
+});
+$('#replay').addEventListener('click', () => {
+  if (animating) return;
+  replaying = true; cursor[dcat] = 0; holdWheels = false;
+  catchUp($('#rspeed').value);
+});
+$('#stopReplay').addEventListener('click', () => { stopReq = true; });
+
+// results
+$('#rcat').insertAdjacentHTML('beforeend', CATS.map((c) => `<option value="${c.k}">${c.l}</option>`).join(''));
+$('#rq').addEventListener('input', renderResults);
+$('#rcat').addEventListener('change', renderResults);
+$('#ronly').addEventListener('change', renderResults);
+$('#rbody').addEventListener('change', (e) => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  const p = rawById(tr.dataset.id); if (!p) return;
+  if (e.target.classList.contains('stage')) p.exit = +e.target.value;
+  if (e.target.classList.contains('avg')) { const v = e.target.value.trim(); p.avg = v === '' ? null : Math.round(+v * 100) / 100; }
+  tr.querySelector('.swatch').style.background = p.exit ? STAGE[p.exit].c : 'transparent';
+  save('main');
+});
+
+// participants
+$('#padd').addEventListener('click', () => {
+  const names = $('#pnew').value.split('\n').map((s) => s.trim()).filter(Boolean);
+  if (!names.length) return;
+  names.forEach((n) => S.participants.push({ id: uid(), name: n.slice(0, 60), paid: false }));
+  $('#pnew').value = ''; save('main');
+});
+$('#plist').addEventListener('change', (e) => {
+  const li = e.target.closest('li[data-id]'), x = S.participants.find((p) => p.id === li?.dataset.id); if (!x) return;
+  if (e.target.classList.contains('paid')) x.paid = e.target.checked;
+  if (e.target.classList.contains('pname')) { const v = e.target.value.trim(); if (v) x.name = v.slice(0, 60); }
+  save('main');
+});
+$('#plist').addEventListener('click', async (e) => {
+  if (!e.target.classList.contains('pdel')) return;
+  const id = e.target.closest('li').dataset.id;
+  const has = CATS.some((c) => steps(c.k).some((s) => s.pid === id));
+  if (has) { toast(`${partName(id)} is already in the draw — undo or reset their category's draw first.`); return; }
+  if (await ask(`Remove ${partName(id)}?`)) { S.participants = S.participants.filter((x) => x.id !== id); save('main'); }
+});
+
+// players
+function addPlayers(cat, names) {
+  const have = new Set(S.players.map((p) => norm(p.name)));
+  let dup = 0, added = 0;
+  names.map((s) => s.trim()).filter(Boolean).forEach((n) => {
+    if (have.has(norm(n))) { dup++; return; }
+    have.add(norm(n)); added++;
+    S.players.push({ id: uid(), name: n.slice(0, 60), cat, exit: 0, avg: null });
+  });
+  if (dup) toast(`${dup} name${dup > 1 ? 's' : ''} already added, skipped`);
+  if (added) save('main');
+}
+$('#pcols').addEventListener('click', async (e) => {
+  const card = e.target.closest('[data-cat]'); if (!card) return;
+  const cat = card.dataset.cat;
+  if (e.target.classList.contains('plone')) { const i = card.querySelector('.pone'); addPlayers(cat, [i.value]); i.value = ''; }
+  if (e.target.classList.contains('pladd')) { addPlayers(cat, card.querySelector('textarea').value.split('\n')); }
+  if (e.target.classList.contains('pldel')) {
+    const id = e.target.closest('li').dataset.id, p = rawById(id);
+    if (steps(cat).some((s) => s.player === id || (s.lw || []).includes(id))) { toast(`${p.name} has already been on the draw wheel — reset the ${CAT[cat].s} draw first to remove them.`); return; }
+    if (await ask(`Remove ${p.name}?`)) { S.players = S.players.filter((x) => x.id !== id); save('main'); }
+  }
+});
+$('#pcols').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && e.target.classList.contains('pone')) { e.preventDefault(); e.target.closest('.row').querySelector('.plone').click(); }
+});
+
+// settings
+['#sO', '#sP', '#sI'].forEach((s) => $(s).addEventListener('input', splitNote));
+$('#sSave').addEventListener('click', () => {
+  S.title = $('#sTitle').value.trim() || blankMain().title;
+  S.buyIn = Math.max(0, +$('#sBuy').value || 0);
+  S.split = { overall: +$('#sO').value || 0, pt: +$('#sP').value || 0, int: +$('#sI').value || 0 };
+  document.activeElement.blur(); save('main'); toast('Settings saved');
+});
+function parseSide(t) {
+  t = t.trim();
+  let x = t.match(/^\((\d+)\)\s*(.+)$/); if (x) return { n: x[2].trim(), s: x[1] };
+  x = t.match(/^(.+?)\s*\((\d+)\)$/); if (x) return { n: x[1].trim(), s: x[2] };
+  return { n: t, s: '' };
+}
+async function setDraw(draw) {
+  if (Object.keys(F.scores).length && !(await ask('Replace the draw? A match keeps its score only if both names are unchanged.'))) return;
+  F = { ...F, draw }; fxAuto = false; autoRound();
+  $('#dNote').textContent = 'Draw saved.'; document.activeElement.blur(); save('fixtures');
+}
+$('#dSave').addEventListener('click', () => {
+  const lines = $('#dIn').value.split('\n').map((l) => l.trim()).filter(Boolean), draw = [];
+  for (const l of lines) {
+    const parts = l.split(/\s+(?:v|vs\.?)\s+/i);
+    if (parts.length !== 2) { $('#dNote').textContent = 'Could not read: ' + l; return; }
+    draw.push({ a: parseSide(parts[0]), b: parseSide(parts[1]) });
+  }
+  if (draw.length !== 64) { $('#dNote').textContent = `Found ${draw.length} matches — the draw needs 64.`; return; }
+  setDraw(draw);
+});
+$('#dLoad').addEventListener('click', () => setDraw(JSON.parse(JSON.stringify(DRAW_2026_27))));
+$('#bCopy').addEventListener('click', async () => {
+  const txt = JSON.stringify({ main: S, fixtures: F });
+  try { await navigator.clipboard.writeText(txt); toast('Backup copied'); }
+  catch { $('#bIn').value = txt; toast('Copy blocked — the backup is in the box below'); }
+});
+$('#bRestore').addEventListener('click', async () => {
+  let d; try { d = JSON.parse($('#bIn').value); } catch { toast('That backup could not be read'); return; }
+  if (!(await ask('Replace everything with this backup?'))) return;
+  S = normalizeMain(d.main || d); if (d.fixtures) F = normalizeFx(d.fixtures);
+  $('#bIn').value = ''; for (const c of CATS) cursor[c.k] = totalActions(c.k);
+  save('main'); if (d.fixtures) save('fixtures'); toast('Backup restored');
+});
+$('#wipe').addEventListener('click', async () => {
+  if (!(await ask('Clear participants, players, the draw and results? (The fixtures stay.) Copy a backup first if you want to keep this one.'))) return;
+  S = blankMain(); for (const c of CATS) cursor[c.k] = 0; save('main');
+});
+
+// admin sign-in
+$('#adminBtn').addEventListener('click', async () => {
+  if (admin && store.mode === 'supabase') { await store.signOut(); setAdmin(false); updateWho(); toast('Signed out'); return; }
+  $('#lErr').textContent = ''; $('#login').classList.add('on'); $('#lEmail').focus();
+});
+$('#lCancel').addEventListener('click', () => $('#login').classList.remove('on'));
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); $('#lErr').textContent = '';
+  try {
+    await store.signIn($('#lEmail').value.trim(), $('#lPass').value);
+    if (!(await store.isAdmin())) { await store.signOut(); $('#lErr').textContent = 'That account is not an admin of this sweepstake.'; return; }
+    $('#login').classList.remove('on'); $('#lPass').value = '';
+    setAdmin(true); updateWho(); toast('Signed in — admin tools are now in the tabs');
+  } catch (err) { $('#lErr').textContent = err?.message || 'Sign in failed'; }
+});
+async function updateWho() {
+  if (store.mode === 'local') { $('#who').textContent = 'Local mode: saved in this browser only'; $('#adminBtn').hidden = true; return; }
+  const em = admin ? await store.email() : null;
+  $('#who').textContent = em ? `Signed in as ${em}` : '';
+  $('#adminBtn').textContent = admin ? 'Sign out' : 'Admin sign in';
+}
+
+/* ================================================================ boot */
+(async () => {
+  render();
+  const v0 = location.hash.slice(1);
+  try {
+    store = await createStore();
+  } catch (e) { setStatus('Could not connect — check your internet connection and reload'); return; }
+  try {
+    const all = await store.loadAll();
+    S = normalizeMain(all.main); F = normalizeFx(all.fixtures);
+    for (const c of CATS) cursor[c.k] = totalActions(c.k);
+    autoRound();
+  } catch (e) { setStatus('Could not load the sweepstake: ' + (e?.message || e)); }
+  setAdmin(await store.isAdmin());
+  updateWho();
+  setStatus(store.mode === 'local' ? 'Saved in this browser only' : admin ? 'All changes saved' : 'Live: updates by itself');
+  if (v0 && $('#v-' + v0)) show(v0);
+  store.subscribe((id) => refresh(id), () => { refresh('main'); refresh('fixtures'); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && store.mode === 'supabase') { refresh('main'); refresh('fixtures'); } });
+})();

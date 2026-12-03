@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Darts Sweepstake</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111311'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%231d8a4b'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d42a2f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+  <div class="wrap">
+    <div class="top">
+      <div><h1 id="title">World Darts Championship Sweepstake</h1><div class="status" id="status">Loading…</div></div>
+      <div class="pot"><b id="pot">€0</b><span id="potSub">0 entries</span></div>
+    </div>
+    <div class="prizes" id="prizes"></div>
+    <nav class="tabs" id="tabs">
+      <button data-v="standings" class="on">Standings</button>
+      <button data-v="fixtures">Fixtures</button>
+      <button data-v="draw">The draw</button>
+      <button data-v="results" class="adm" hidden>Results</button>
+      <button data-v="participants" class="adm" hidden>Participants</button>
+      <button data-v="players" class="adm" hidden>Players</button>
+      <button data-v="settings" class="adm" hidden>Settings</button>
+    </nav>
+    <div style="height:8px"></div>
+  </div>
+</header>
+
+<main>
+  <section class="band view on" id="v-standings"><div class="wrap">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h2>Who has who</h2>
+      <button id="copyTxt">Copy standings as text</button>
+    </div>
+    <div id="grid"></div>
+    <div class="legend" id="legend"></div>
+  </div></section>
+
+  <section class="band view" id="v-fixtures"><div class="wrap">
+    <div class="fxbar">
+      <h2>Fixtures</h2>
+      <div class="row">
+        <input id="fq" placeholder="Search a player" aria-label="Search a player" style="width:200px">
+        <label class="row small" style="gap:6px"><input type="checkbox" id="fown" style="min-height:0;width:20px;height:20px"> Sweepstake players only</label>
+      </div>
+    </div>
+    <p class="mute small" id="fxNote" style="margin:0"></p>
+    <div class="rtabs" id="rtabs"></div>
+    <div id="fxWarn"></div>
+    <div id="fxList"></div>
+  </div></section>
+
+  <section class="band view" id="v-draw"><div class="wrap">
+    <div class="fxbar">
+      <h2>The draw</h2>
+      <div class="seg" id="dcat" role="tablist" aria-label="Category"></div>
+    </div>
+    <p class="mute" id="dHint" style="margin:6px 0 0"></p>
+    <div class="wheels">
+      <figure class="wcol"><figcaption>Participants<span id="wPcap"></span></figcaption><div class="wheelbox"><div class="pointer"></div><canvas id="wP" aria-label="Participant wheel"></canvas></div></figure>
+      <figure class="wcol"><figcaption>Darts players<span id="wLcap"></span></figcaption><div class="wheelbox"><div class="pointer"></div><canvas id="wL" aria-label="Darts player wheel"></canvas></div></figure>
+    </div>
+    <div class="drawbar">
+      <div>
+        <div class="result" id="dRes" aria-live="polite">—</div>
+        <div class="progress"><i id="dBar" style="width:0"></i></div>
+        <div class="small mute" id="dCount"></div>
+      </div>
+      <div class="now" style="min-width:min(100%,360px)">
+        <div id="dOwner" hidden>
+          <button class="pri" id="spin" style="font-size:18px;width:100%">Spin</button>
+          <div class="row" style="margin-top:10px">
+            <select id="speed" aria-label="Spin speed"><option value="full">Full spin</option><option value="quick">Quick spin</option><option value="instant">Instant</option></select>
+            <label class="row small" style="gap:6px"><input type="checkbox" id="auto" style="min-height:0;width:20px;height:20px"> Keep spinning</label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button id="undo">Undo last spin</button>
+            <button id="resetCat" style="color:var(--red)">Reset this category</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+        </div>
+        <div class="row">
+          <button class="go" id="replay">Watch the replay</button>
+          <select id="rspeed" aria-label="Replay speed"><option value="full">Full spins</option><option value="quick" selected>Quick spins</option></select>
+          <button id="stopReplay" hidden>Skip to end</button>
+        </div>
+        <p class="small mute" style="margin:8px 0 0" id="liveNote">Leave this page open during the draw to watch it live.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:26px;font-size:24px">Picks in order</h3>
+    <ol class="steps" id="dList"></ol>
+    <details class="how">
+      <summary>How the draw is kept random</summary>
+      <p>Every spin is decided by your browser's cryptographic random number generator (<code>crypto.getRandomValues</code>), the same generator used to make encryption keys. It draws on the device's own source of randomness, so no one can predict or steer it, the organiser included.</p>
+      <p>Each wheel slot has exactly the same chance. The number is picked with rejection sampling, which removes the tiny bias a simple remainder would leave. The winner is decided the moment the spin button is pressed. The animation just turns the wheel to it.</p>
+      <p>Every spin is saved straight away with the wheel exactly as it stood: who was on it, in what order, and where the pointer landed. The replay shows exactly that, spin by spin.</p>
+    </details>
+  </div></section>
+
+  <section class="band view" id="v-results"><div class="wrap">
+    <h2>Results</h2>
+    <p class="mute">Players in the World Championship draw are updated from the Fixtures page. Use this page for anyone who isn't, and to type in averages by hand.</p>
+    <div class="row" style="margin-bottom:12px">
+      <input id="rq" placeholder="Search players" aria-label="Search players" style="flex:1 1 220px">
+      <select id="rcat" aria-label="Category"><option value="">All categories</option></select>
+      <label class="row small" style="gap:6px"><input type="checkbox" id="ronly" checked style="min-height:0;width:20px;height:20px"> Drawn players only</label>
+    </div>
+    <table class="res"><thead><tr><th>Player</th><th>Category</th><th>Drawn by</th><th>Stage</th><th style="text-align:right">Average</th></tr></thead><tbody id="rbody"></tbody></table>
+  </div></section>
+
+  <section class="band view" id="v-participants"><div class="wrap">
+    <h2>Participants</h2>
+    <p class="mute" id="partSub"></p>
+    <div class="card" style="max-width:620px">
+      <label for="pnew" class="small mute">Add names, one per line</label>
+      <textarea id="pnew" placeholder="Dixie&#10;Tierno&#10;Donal"></textarea>
+      <div class="row" style="margin-top:10px"><button class="go" id="padd">Add participants</button></div>
+      <ul class="list" id="plist"></ul>
+    </div>
+  </div></section>
+
+  <section class="band view" id="v-players"><div class="wrap">
+    <h2>Darts players</h2>
+    <p class="mute">Each category needs two players per participant. Pick names from the World Championship draw, or paste one per line.</p>
+    <datalist id="drawNames"></datalist>
+    <div class="cols3" id="pcols"></div>
+  </div></section>
+
+  <section class="band view" id="v-settings"><div class="wrap" style="max-width:760px">
+    <h2>Settings</h2>
+    <div class="card" id="setMain">
+      <label class="field small mute">Title<input id="sTitle"></label>
+      <div class="row">
+        <label class="small">Buy-in €<br><input id="sBuy" type="number" min="0" step="1" style="width:110px"></label>
+        <label class="small">Overall winner %<br><input id="sO" type="number" min="0" max="100" style="width:110px"></label>
+        <label class="small">Pro Tour %<br><input id="sP" type="number" min="0" max="100" style="width:110px"></label>
+        <label class="small">International %<br><input id="sI" type="number" min="0" max="100" style="width:110px"></label>
+      </div>
+      <p class="small" id="splitNote"></p>
+      <button class="go" id="sSave">Save settings</button>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>World Championship draw</h3>
+      <p class="small mute">The 64 first-round matches in bracket order, one per line, like <b>(1) Luke Littler v Christian Kist</b>. A match keeps its score only while both names stay the same.</p>
+      <textarea id="dIn" style="min-height:220px;font-size:14px"></textarea>
+      <div class="row" style="margin-top:10px"><button class="go" id="dSave">Save draw</button><button id="dLoad">Load the 2026/27 draw</button><span class="small" id="dNote"></span></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Backup</h3>
+      <p class="small mute">Copy everything as text to keep somewhere safe, or paste a backup to restore it.</p>
+      <div class="row"><button id="bCopy">Copy backup</button></div>
+      <textarea id="bIn" placeholder="Paste a backup here" style="margin-top:10px"></textarea>
+      <div class="row" style="margin-top:10px"><button id="bRestore">Restore backup</button><button id="wipe" style="color:var(--red)">Start a new sweepstake</button></div>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="wrap row" style="justify-content:space-between">
+  <span id="foot">Darts sweepstake</span>
+  <span class="row"><span id="who"></span><button id="adminBtn">Admin sign in</button></span>
+</div></footer>
+
+<div class="modal" id="login"><form class="box" id="loginForm">
+  <h3 style="font-size:26px;margin-bottom:12px">Admin sign in</h3>
+  <label class="field small">Email<input id="lEmail" type="email" autocomplete="username" required></label>
+  <label class="field small">Password<input id="lPass" type="password" autocomplete="current-password" required></label>
+  <p class="small" id="lErr" style="color:var(--red);min-height:1.2em;margin:0 0 10px"></p>
+  <div class="row" style="justify-content:flex-end"><button type="button" id="lCancel">Cancel</button><button class="pri" type="submit">Sign in</button></div>
+</form></div>
+<div class="modal" id="modal"><div class="box"><p id="mText" style="margin-top:0;font-size:18px"></p><div class="row" style="justify-content:flex-end"><button id="mNo">Cancel</button><button class="pri" id="mYes">Yes</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
