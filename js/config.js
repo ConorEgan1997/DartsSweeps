@@ -4,5 +4,5 @@
 //
 // Leave both blank to run in "this browser only" mode (data kept in localStorage,
 // you are always the admin) — handy for trying things out.
-export const SUPABASE_URL = '';
-export const SUPABASE_KEY = '';
+export const SUPABASE_URL = 'https://sznagcuwkqjqgmjdjyro.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_qsTbJhXFw-Oq5dlPkXcULQ_t8YBMHsO';
