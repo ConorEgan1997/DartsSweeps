@@ -12,14 +12,17 @@
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<header class="band" style="padding-bottom:0">
+<header class="band">
   <div class="wrap">
     <div class="top">
       <div><h1 id="title">World Darts Championship Sweepstake</h1><div class="status" id="status">Loading…</div></div>
       <div class="pot"><b id="pot">€0</b><span id="potSub">0 entries</span></div>
     </div>
     <div class="prizes" id="prizes"></div>
-    <nav class="tabs" id="tabs">
+  </div>
+</header>
+<div class="tabbar"><div class="wrap">
+  <nav class="tabs" id="tabs">
       <button data-v="standings" class="on">Standings</button>
       <button data-v="fixtures">Fixtures</button>
       <button data-v="draw">The draw</button>
@@ -28,15 +31,17 @@
       <button data-v="players" class="adm" hidden>Players</button>
       <button data-v="settings" class="adm" hidden>Settings</button>
     </nav>
-    <div style="height:8px"></div>
-  </div>
-</header>
+</div></div>
 
 <main>
   <section class="band view on" id="v-standings"><div class="wrap">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <div class="sthead">
       <h2>Who has who</h2>
-      <button id="copyTxt">Copy standings as text</button>
+      <button id="copyTxt">Copy as text</button>
+    </div>
+    <div class="stbar">
+      <input id="sq" type="search" placeholder="Find a name" aria-label="Find a participant or player">
+      <select id="ssort" aria-label="Sort"><option value="">Entry order</option><option value="alive">Most still in</option><option value="az">A–Z</option></select>
     </div>
     <div id="grid"></div>
     <div class="legend" id="legend"></div>
@@ -68,9 +73,10 @@
       <figure class="wcol"><figcaption>Participants<span id="wPcap"></span></figcaption><div class="wheelbox"><div class="pointer"></div><canvas id="wP" aria-label="Participant wheel"></canvas></div></figure>
       <figure class="wcol"><figcaption>Darts players<span id="wLcap"></span></figcaption><div class="wheelbox"><div class="pointer"></div><canvas id="wL" aria-label="Darts player wheel"></canvas></div></figure>
     </div>
+    <div class="dDone" id="dDone" hidden></div>
+    <div class="result" id="dRes" aria-live="polite">—</div>
     <div class="drawbar">
       <div>
-        <div class="result" id="dRes" aria-live="polite">—</div>
         <div class="progress"><i id="dBar" style="width:0"></i></div>
         <div class="small mute" id="dCount"></div>
       </div>

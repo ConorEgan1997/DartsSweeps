@@ -174,19 +174,34 @@ function cell(p) {
   const s = STAGE[p.exit];
   return `<td class="pk${s.d ? ' dk' : ''}" style="background:${s.c}" title="${esc(s.l)}">${esc(p.name)}${av}</td>`;
 }
+function chip(p) {
+  if (!p) return '<div class="chip none">Not drawn yet</div>';
+  const av = p.avg ? `<span class="av">${esc(p.avg)}</span>` : '';
+  if (!p.exit) return `<div class="chip alive">${esc(p.name)}${av}<span class="st">Still in</span></div>`;
+  const s = STAGE[p.exit];
+  return `<div class="chip out${s.d ? ' dk' : ''}" style="background:${s.c}">${esc(p.name)}${av}<span class="st">${p.exit >= 7 ? s.l : 'Out in ' + s.l.toLowerCase()}</span></div>`;
+}
 function renderGrid() {
   if (!S.participants.length) {
     $('#grid').innerHTML = `<div class="empty-state">${admin ? 'Add participants and players, then run the draw.' : "The sweepstake hasn't been set up yet."}</div>`;
     $('#legend').innerHTML = ''; return;
   }
+  const q = norm($('#sq').value), sort = $('#ssort').value;
+  let rows = S.participants.map((x, i) => {
+    const picks = CATS.map((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl); return k ? pById(k.player) : null; }));
+    const alive = picks.flat().filter((p) => p && !p.exit).length;
+    return { x, i, picks, alive, drawn: PK.some((k) => k.pid === x.id) };
+  });
+  if (q) rows = rows.filter((r) => norm(r.x.name).includes(q) || r.picks.flat().some((p) => p && norm(p.name).includes(q)));
+  if (sort === 'alive') rows.sort((a, b) => b.alive - a.alive || a.i - b.i);
+  if (sort === 'az') rows.sort((a, b) => a.x.name.localeCompare(b.x.name));
+  if (!rows.length) { $('#grid').innerHTML = '<div class="empty-state">Nobody matches that search.</div>'; return; }
+  const cards = rows.map((r) => `<article class="pc"><h3>${esc(r.x.name)}<span class="in">${r.drawn ? `<b>${r.alive}</b> of 6 still in` : 'Not drawn yet'}</span></h3>
+    ${CATS.map((c, ci) => `<div class="cat"><span class="cl">${c.s}</span>${chip(r.picks[ci][0])}${chip(r.picks[ci][1])}</div>`).join('')}</article>`).join('');
   const heads = CATS.flatMap((c) => [c.s + ' 1', c.s + ' 2']);
-  const body = S.participants.map((x) => {
-    let alive = 0;
-    const tds = CATS.flatMap((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl), p = k && pById(k.player); if (p && !p.exit) alive++; return cell(p); })).join('');
-    return `<tr><td class="nm">${esc(x.name)}</td>${tds}<td class="num">${PK.some((k) => k.pid === x.id) ? alive : '—'}</td></tr>`;
-  }).join('');
-  $('#grid').innerHTML = `<div class="scroll"><table class="grid"><thead><tr><th>Name</th>${heads.map((h) => `<th>${h}</th>`).join('')}<th>Still in</th></tr></thead><tbody>${body}</tbody></table></div>`;
-  $('#legend').innerHTML = '<span><i style="background:var(--alive);border:1px solid var(--line)"></i>Still in</span>' +
+  const body = rows.map((r) => `<tr><td class="nm">${esc(r.x.name)}</td>${r.picks.flat().map(cell).join('')}<td class="num">${r.drawn ? r.alive : '—'}</td></tr>`).join('');
+  $('#grid').innerHTML = `<div class="cards">${cards}</div><div class="gridwrap scroll"><table class="grid"><thead><tr><th>Name</th>${heads.map((h) => `<th>${h}</th>`).join('')}<th>Still in</th></tr></thead><tbody>${body}</tbody></table></div>`;
+  $('#legend').innerHTML = '<span><i style="background:var(--alive);border:1px solid var(--green)"></i>Still in</span>' +
     STAGES.map((s) => `<span><i style="background:${s.c}"></i>${s.v >= 7 ? s.l : s.l + ' exit'}</span>`).join('');
 }
 
@@ -406,6 +421,12 @@ function renderDrawInfo() {
   }
   $('#replay').disabled = animating || !st.length;
   $('#stopReplay').hidden = !replaying;
+  const complete = st.length > 0 && !pend && (!eligible(dcat).length || !pool(dcat).length);
+  const showDone = complete && !animating && !replaying && !holdWheels;
+  $('#v-draw').classList.toggle('complete', showDone);
+  $('#dDone').hidden = !showDone;
+  $('#dRes').hidden = showDone;
+  if (showDone) $('#dDone').innerHTML = `<b>The ${c.s} draw is complete.</b> ${pool(dcat).length ? `${pool(dcat).length} ${c.s} player${pool(dcat).length > 1 ? 's were' : ' was'} left undrawn. ` : ''}Tap <b>Watch the replay</b> to see every spin.`;
   $('#wPcap').textContent = `${eligible(dcat).length} still to get two`;
   $('#wLcap').textContent = `${pool(dcat).length} ${c.s} players left`;
   if (!animating && !holdWheels) idleWheels();
@@ -415,7 +436,8 @@ function idleWheels() {
   const el = eligible(dcat);
   wP.setItems(el.map((x) => x.name), pend ? el.findIndex((x) => x.id === pend.pid) : -1);
   wL.setItems(pool(dcat).map((p) => p.name));
-  $('#dRes').innerHTML = pend ? `<b>${esc(partName(pend.pid))}</b> is up — their player is next` : (steps(dcat).length ? 'Ready for the next spin' : 'Waiting for the draw to start');
+  const done = steps(dcat).length && !pend && (!el.length || !pool(dcat).length);
+  $('#dRes').innerHTML = pend ? `<b>${esc(partName(pend.pid))}</b> is up — their player is next` : done ? `${CAT[dcat].s} draw complete · ${steps(dcat).filter((s) => s.player).length} picks` : (steps(dcat).length ? 'Ready for the next spin' : 'Waiting for the draw to start');
 }
 
 async function animateAction(act, speed) {
@@ -606,6 +628,7 @@ function show(v) {
   $$('.view').forEach((s) => s.classList.toggle('on', s.id === 'v-' + v));
   $$('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  const tb = $('.tabbar'); if (tb && scrollY > tb.offsetTop) scrollTo({ top: tb.offsetTop, behavior: 'instant' });
   if (v === 'draw') { requestAnimationFrame(() => { wP.draw(); wL.draw(); }); catchUp(); }
 }
 function setAdmin(on) {
@@ -619,6 +642,8 @@ function setAdmin(on) {
 /* ================================================================ events */
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && $('#v-' + v)) show(v); });
+$('#sq').addEventListener('input', renderGrid);
+$('#ssort').addEventListener('change', renderGrid);
 $('#copyTxt').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(standingsText()); toast('Standings copied — paste them into the group chat'); }
   catch { toast('Copy was blocked by the browser'); }
