@@ -5,7 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Darts Sweepstake</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23111311'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%231d8a4b'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23d42a2f'/%3E%3C/svg%3E">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#111311">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sweepstake">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -37,14 +44,16 @@
   <section class="band view on" id="v-standings"><div class="wrap">
     <div class="sthead">
       <h2>Who has who</h2>
-      <button id="copyTxt">Copy as text</button>
+      <div class="row" style="gap:6px;flex-wrap:nowrap"><button id="shareImg">Share image</button><button id="copyTxt">Copy text</button></div>
     </div>
+    <label class="mebar" id="mebar" hidden>This is me <select id="me" aria-label="Which participant are you?"></select></label>
     <div class="stbar">
       <input id="sq" type="search" placeholder="Find a name" aria-label="Find a participant or player">
       <select id="ssort" aria-label="Sort"><option value="">Entry order</option><option value="alive">Most still in</option><option value="az">A–Z</option></select>
     </div>
     <div id="grid"></div>
     <div class="legend" id="legend"></div>
+    <section class="payouts" id="payouts" aria-labelledby="payH"></section>
   </div></section>
 
   <section class="band view" id="v-fixtures"><div class="wrap">
@@ -52,7 +61,7 @@
       <h2>Fixtures</h2>
       <div class="row">
         <input id="fq" placeholder="Search a player" aria-label="Search a player" style="width:200px">
-        <label class="row small" style="gap:6px"><input type="checkbox" id="fown" style="min-height:0;width:20px;height:20px"> Sweepstake players only</label>
+        <select id="fshow" aria-label="Which matches"><option value="">All matches</option><option value="sweep">Sweepstake players</option><option value="me" hidden>My players</option></select>
       </div>
     </div>
     <p class="mute small" id="fxNote" style="margin:0"></p>
@@ -176,7 +185,7 @@
 </main>
 
 <footer><div class="wrap row" style="justify-content:space-between">
-  <span id="foot">Darts sweepstake</span>
+  <span class="row" style="gap:10px"><span id="foot">Darts sweepstake</span><button id="installBtn" hidden>Install app</button><span id="installHint" class="small" hidden></span></span>
   <span class="row"><span id="who"></span><button id="adminBtn">Admin sign in</button></span>
 </div></footer>
 

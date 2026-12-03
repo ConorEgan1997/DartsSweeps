@@ -38,10 +38,18 @@ The 2026/27 first-round draw is included in bracket order (`js/draw-2026-27.js`)
 
 Players are matched to the bracket by name (ignoring accents and case). The Players and Fixtures pages warn you about any that don't match.
 
+### For friends
+
+- **This is me:** each person picks their name once on their own phone. Their card goes to the top and is highlighted, and Fixtures can show just **My players**.
+- **Share image** makes a picture of the prizes and the whole "who has who" grid to post in the group chat (or **Copy text**).
+- **Add to Home Screen:** the site works as an app with its own dartboard icon. On iPhone, tap Share and then "Add to Home Screen". On Android, use the **Install app** button at the bottom of the page.
+
 ### Prizes
 
 Default split: 50% to whoever holds the **world champion**, 25% for the **best Pro Tour** pick and 25% for the
-**best international qualifier** (furthest round, then highest average). Change it under Settings.
+**best international qualifier** (furthest round, then highest average). If two people are still level after that, the prize is split equally. Change the split under Settings.
+
+The **Payouts** box on the Standings page shows each prize as it's settled and who gets what in total. Signed in, you also see who hasn't paid yet.
 
 ## Setup (about 10 minutes, all free)
 
@@ -61,7 +69,7 @@ Then open the site, sign in from the footer, and in **Settings** click **Load th
 
 With `js/config.js` left blank the app runs in *this browser only* mode (you're always admin), which is handy for trying it out.
 
-The **Keep Supabase awake** workflow reads the database every Monday and Thursday, so the free project doesn't pause.
+The **Nightly backup** workflow downloads the sweepstake every night at about 3am and saves it to `backups/` (`latest.json` plus a dated copy, but only when something has changed). This also stops the free Supabase project pausing. To restore one, download the file and use **Settings → Backup → Load a backup file**.
 
 ## Files
 

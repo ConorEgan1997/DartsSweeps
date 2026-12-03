@@ -4,6 +4,7 @@ import { Wheel } from './wheel.js';
 import { DRAW_2026_27 } from './draw-2026-27.js';
 import { CATEGORIES_2026_27 } from './categories-2026-27.js';
 import { fetchWikiHTML, parseResults, pairKey } from './wiki.js';
+import { drawStandings } from './shareimg.js';
 
 /* ================================================================ constants */
 const CATS = [
@@ -38,6 +39,8 @@ let S = blankMain(), F = blankFx();
 let EP = [], PK = [], B = [], DI = {};
 let store = null, admin = false, view = 'standings', fxRound = 0, fxAuto = false;
 let dcat = 'pdc';
+let ME = (() => { try { return localStorage.getItem('darts-sweepstake:me') || ''; } catch { return ''; } })();
+function setMe(id) { ME = id; try { id ? localStorage.setItem('darts-sweepstake:me', id) : localStorage.removeItem('darts-sweepstake:me'); } catch {} render(); }
 
 /* ================================================================ helpers */
 const $ = (s) => document.querySelector(s);
@@ -132,23 +135,44 @@ function leaders(cat) {
   return rows.length ? rows.filter((r) => cmp(r.p, rows[0].p) === 0) : [];
 }
 // Only players someone drew count. If an undrawn player goes furthest, the prize
-// simply goes to the furthest-going player that someone does have.
-function prizeInfo(pr) {
+// simply goes to the furthest-going player that someone does have. Ties are split equally.
+function prizeState(pr) {
   const L = leaders(pr.cat);
-  if (!L.length) return { html: '<span style="color:#b9b29e">Draw not made yet</span>', txt: 'Draw not made yet' };
-  const top = L[0].p;
   const inScope = (k) => !pr.cat || k.cat === pr.cat;
   const anyAlive = PK.some((k) => inScope(k) && pById(k.player) && !pById(k.player).exit);
-  const decided = !anyAlive; // every drawn player in this category is out, or has won
+  const amount = (pot() * (+S.split[pr.k] || 0)) / 100;
+  return { L, inScope, decided: L.length > 0 && !anyAlive, amount, each: L.length ? amount / L.length : 0 };
+}
+function prizeInfo(pr) {
+  const { L, inScope, decided, each } = prizeState(pr);
+  if (!L.length) return { html: '<span style="color:#b9b29e">Draw not made yet</span>', txt: 'Draw not made yet' };
+  const top = L[0].p;
   if (!decided && (!pr.cat || (L.length > 4 && !top.exit))) {
     const n = S.participants.filter((x) => PK.some((k) => k.pid === x.id && inScope(k) && pById(k.player) && !pById(k.player).exit)).length;
     return { html: `<b>${n}</b> still in with a chance`, txt: `${n} still in with a chance` };
   }
-  const tag = decided ? (L.length > 1 ? '<span class="tag">Tied</span>' : '<span class="tag won">Won</span>') : '<span class="tag">Leading</span>';
+  const tag = decided ? (L.length > 1 ? `<span class="tag">Tied · ${money(each)} each</span>` : '<span class="tag won">Won</span>') : '<span class="tag">Leading</span>';
   return {
     html: L.map((r) => `<b>${esc(r.x.name)}</b> · ${esc(r.p.name)} <span style="color:#b9b29e">${esc(stageTxt(r.p))}${r.p.avg ? ' · avg ' + esc(r.p.avg) : ''}</span>`).join('<br>') + ' ' + tag,
-    txt: (decided ? '' : 'Leading: ') + L.map((r) => `${r.x.name} (${r.p.name}, ${stageTxt(r.p)}${r.p.avg ? ', avg ' + r.p.avg : ''})`).join('; '),
+    txt: (decided ? (L.length > 1 ? `Tied, ${money(each)} each: ` : '') : 'Leading: ') + L.map((r) => `${r.x.name} (${r.p.name}, ${stageTxt(r.p)}${r.p.avg ? ', avg ' + r.p.avg : ''})`).join('; '),
   };
+}
+function renderPayouts() {
+  const st = PRIZES.map((pr) => ({ pr, ...prizeState(pr) }));
+  const settled = st.filter((x) => x.decided);
+  const totals = {};
+  settled.forEach((x) => x.L.forEach((r) => { totals[r.x.id] = (totals[r.x.id] || 0) + x.each; }));
+  const rows = st.map((x) => `<tr><td>${x.pr.l}</td><td>${x.decided ? x.L.map((r) => `<b>${esc(r.x.name)}</b> <span class="mute small">${esc(r.p.name)}</span>`).join('<br>') : '<span class="mute">Not settled yet</span>'}</td><td class="num">${money(x.amount)}${x.decided && x.L.length > 1 ? `<div class="small mute">${money(x.each)} each</div>` : ''}</td></tr>`).join('');
+  const tot = Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([pid, v]) => `<li><span>${esc(partName(pid))}${pid === ME ? ' <span class="you">You</span>' : ''}</span><b>${money(v)}</b></li>`).join('');
+  let paid = '';
+  if (admin && S.participants.length) {
+    const unpaid = S.participants.filter((x) => !x.paid);
+    paid = `<p class="small" style="margin:12px 0 0"><b>Paid in:</b> ${S.participants.length - unpaid.length} of ${S.participants.length} (${money((S.participants.length - unpaid.length) * (+S.buyIn || 0))} of ${money(pot())})${unpaid.length ? ` · <span style="color:var(--red)">still owed by ${unpaid.map((x) => esc(x.name)).join(', ')}</span>` : ' · everyone has paid'} <span class="mute">(only you see this)</span></p>`;
+  }
+  $('#payouts').innerHTML = S.participants.length ? `<h3 id="payH">Payouts</h3>
+    <table class="res pay"><thead><tr><th>Prize</th><th>Winner</th><th style="text-align:right">Amount</th></tr></thead><tbody>${rows}</tbody></table>
+    ${tot ? `<h4>Who gets what</h4><ul class="list totals">${tot}</ul>` : '<p class="small mute" style="margin:10px 0 0">Each prize is settled once every drawn player in it is out (or has won the tournament). If two people tie on round and average, they split that prize equally.</p>'}
+    ${paid}` : '';
 }
 
 /* ================================================================ render */
@@ -162,6 +186,7 @@ function render() {
     return `<div class="prize"><div class="amt">${money((pot() * (+S.split[pr.k] || 0)) / 100)}</div><div class="lbl">${pr.l}</div><div class="who">${i.html}</div></div>`;
   }).join('');
   renderGrid();
+  renderPayouts();
   renderFixtures();
   renderDrawInfo();
   if (admin) { renderResults(); renderParts(); renderPlayers(); renderSettings(); }
@@ -192,14 +217,20 @@ function renderGrid() {
     const alive = picks.flat().filter((p) => p && !p.exit).length;
     return { x, i, picks, alive, drawn: PK.some((k) => k.pid === x.id) };
   });
+  if (ME && !S.participants.some((x) => x.id === ME)) ME = '';
+  const meSel = $('#me');
+  $('#mebar').hidden = !S.participants.length;
+  meSel.innerHTML = '<option value="">Choose your name…</option>' + S.participants.map((x) => `<option value="${esc(x.id)}"${x.id === ME ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
+  $('#fshow').querySelector('option[value="me"]').hidden = !ME;
   if (q) rows = rows.filter((r) => norm(r.x.name).includes(q) || r.picks.flat().some((p) => p && norm(p.name).includes(q)));
   if (sort === 'alive') rows.sort((a, b) => b.alive - a.alive || a.i - b.i);
   if (sort === 'az') rows.sort((a, b) => a.x.name.localeCompare(b.x.name));
+  if (ME) rows.sort((a, b) => (b.x.id === ME) - (a.x.id === ME)); // your card first
   if (!rows.length) { $('#grid').innerHTML = '<div class="empty-state">Nobody matches that search.</div>'; return; }
-  const cards = rows.map((r) => `<article class="pc"><h3>${esc(r.x.name)}<span class="in">${r.drawn ? `<b>${r.alive}</b> of 6 still in` : 'Not drawn yet'}</span></h3>
+  const cards = rows.map((r) => `<article class="pc${r.x.id === ME ? ' me' : ''}"><h3><span>${esc(r.x.name)}${r.x.id === ME ? ' <span class="you">You</span>' : ''}</span><span class="in">${r.drawn ? `<b>${r.alive}</b> of 6 still in` : 'Not drawn yet'}</span></h3>
     ${CATS.map((c, ci) => `<div class="cat"><span class="cl">${c.s}</span>${chip(r.picks[ci][0])}${chip(r.picks[ci][1])}</div>`).join('')}</article>`).join('');
   const heads = CATS.flatMap((c) => [c.s + ' 1', c.s + ' 2']);
-  const body = rows.map((r) => `<tr><td class="nm">${esc(r.x.name)}</td>${r.picks.flat().map(cell).join('')}<td class="num">${r.drawn ? r.alive : '—'}</td></tr>`).join('');
+  const body = rows.map((r) => `<tr${r.x.id === ME ? ' class="me"' : ''}><td class="nm">${esc(r.x.name)}${r.x.id === ME ? ' <span class="you">You</span>' : ''}</td>${r.picks.flat().map(cell).join('')}<td class="num">${r.drawn ? r.alive : '—'}</td></tr>`).join('');
   $('#grid').innerHTML = `<div class="cards">${cards}</div><div class="gridwrap scroll"><table class="grid"><thead><tr><th>Name</th>${heads.map((h) => `<th>${h}</th>`).join('')}<th>Still in</th></tr></thead><tbody>${body}</tbody></table></div>`;
   $('#legend').innerHTML = '<span><i style="background:var(--alive);border:1px solid var(--green)"></i>Still in</span>' +
     STAGES.map((s) => `<span><i style="background:${s.c}"></i>${s.v >= 7 ? s.l : s.l + ' exit'}</span>`).join('');
@@ -220,12 +251,14 @@ function plRow(m, side, own) {
   const p = side ? m.b : m.a, s = side ? m.sb : m.sa, av = side ? m.ab : m.aa;
   const cls = m.w && p ? (m.w === p ? 'win' : 'lose') : '';
   const o = p && own[norm(p.n)];
-  const nm = p ? `<span class="nm">${esc(p.n)}${o ? `<span class="own">${esc(o)}</span>` : ''}</span>` : `<span class="nm tbd">${esc(tbdLabel(m.r, m.i, side))}</span>`;
+  const isMine = p && MYN.has(norm(p.n));
+  const nm = p ? `<span class="nm">${esc(p.n)}${o ? `<span class="own${isMine ? ' mine' : ''}">${esc(o)}</span>` : ''}</span>` : `<span class="nm tbd">${esc(tbdLabel(m.r, m.i, side))}</span>`;
   const right = admin && m.a && m.b
     ? `<span class="ins"><input class="a" data-k="${side ? 'ab' : 'aa'}" type="number" step="0.01" min="0" max="180" inputmode="decimal" placeholder="avg" value="${av ?? ''}" aria-label="${esc(p.n)} average"><input class="s" data-k="${side ? 'b' : 'a'}" type="number" min="0" max="${TO[m.r]}" inputmode="numeric" value="${s ?? ''}" aria-label="${esc(p.n)} sets"></span>`
     : `<span class="sc">${av != null ? `<span class="mavg">avg ${esc(av)}</span> ` : ''}${s ?? ''}</span>`;
   return `<div class="pl ${cls}"><span class="sd">${p?.s ? esc(p.s) : ''}</span>${nm}${right}</div>`;
 }
+let MYN = new Set();
 function matchHTML(m, own) {
   return `<div class="match${m.w ? ' done' : ''}${m.stale ? ' stale' : ''}" data-r="${m.r}" data-i="${m.i}">${plRow(m, 0, own)}${plRow(m, 1, own)}${m.stale && admin ? '<div class="small" style="color:#ee7b1c">An earlier result changed — enter this score again.</div>' : ''}</div>`;
 }
@@ -241,6 +274,7 @@ function renderFixtures() {
   $('#fxNote').textContent = `${RN[fxRound][0]}: first to ${TO[fxRound]} sets.` +
     (admin ? ' Type the sets for each player. The winner moves on and the sweepstake updates by itself. Averages are optional and feed the tie-breaker.' : '');
   const own = ownMap();
+  MYN = new Set(PK.filter((k) => k.pid === ME).map((k) => norm(rawById(k.player)?.name)));
   if (admin && F.draw.length === 64 && S.players.length) {
     const miss = S.players.filter((p) => !DI[norm(p.name)]).map((p) => p.name);
     $('#fxWarn').innerHTML = miss.length ? `<div class="warn"><b>${miss.length} sweepstake player${miss.length > 1 ? 's' : ''} not found in the draw</b>, so their results won't update by themselves: ${miss.map(esc).join(', ')}. Check the spelling on the Players tab.</div>` : '';
@@ -251,12 +285,14 @@ function renderFixtures() {
     $('#fxList').innerHTML = `<div class="empty-state">${admin ? 'Load the World Championship draw from Settings.' : 'Fixtures coming soon.'}</div>`;
     return;
   }
-  const q = norm($('#fq').value), only = $('#fown').checked, n = 64 >> fxRound;
+  const show = $('#fshow').value, n = 64 >> fxRound, q = norm($('#fq').value);
+  const mine = new Set(PK.filter((k) => k.pid === ME).map((k) => norm(rawById(k.player)?.name)));
   let html = '', lastQ = null, shown = 0;
   for (const m of B[fxRound]) {
     const ps = [m.a, m.b].filter(Boolean);
     if (q && !ps.some((p) => norm(p.n).includes(q))) continue;
-    if (only && !ps.some((p) => own[norm(p.n)])) continue;
+    if (show === 'sweep' && !ps.some((p) => own[norm(p.n)])) continue;
+    if (show === 'me' && !ps.some((p) => mine.has(norm(p.n)))) continue;
     const qt = n >= 4 ? Math.floor(m.i / (n / 4)) : -1;
     if (qt !== lastQ) {
       if (lastQ !== null) html += '</div>';
@@ -568,6 +604,8 @@ function standingsText() {
     const ps = CATS.flatMap((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl), p = k && pById(k.player); return p ? `${p.name} (${p.exit ? STAGE[p.exit].l : 'in'})` : '-'; }));
     L.push(`${x.name}: ${ps.join(', ')}`);
   });
+  const pay = PRIZES.map((pr) => ({ pr, ...prizeState(pr) })).filter((x) => x.decided);
+  if (pay.length) { L.push('', 'Payouts:'); pay.forEach((x) => L.push(`${x.pr.l}: ${x.L.map((r) => r.x.name).join(' & ')} ${money(x.amount)}${x.L.length > 1 ? ` (${money(x.each)} each)` : ''}`)); }
   L.push('', location.href.split('#')[0]);
   return L.join('\n');
 }
@@ -642,6 +680,38 @@ function setAdmin(on) {
 /* ================================================================ events */
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && $('#v-' + v)) show(v); });
+async function shareImage() {
+  if (!S.participants.length) { toast('Nothing to share yet'); return; }
+  const btn = $('#shareImg'); btn.disabled = true;
+  try {
+    const pk = (p) => (p ? { name: p.name, alive: !p.exit, color: p.exit ? STAGE[p.exit].c : '', dark: p.exit ? !!STAGE[p.exit].d : false,
+      label: p.exit ? (p.exit >= 7 ? STAGE[p.exit].l : 'Out in ' + STAGE[p.exit].l.toLowerCase()) : 'Still in' + (p.avg ? ' · ' + p.avg : '') } : null);
+    let rows = S.participants.map((x) => {
+      const picks = CATS.map((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl); return pk(k ? pById(k.player) : null); }));
+      const drawn = PK.some((k) => k.pid === x.id);
+      return { name: x.name, me: x.id === ME, picks, alive: drawn ? picks.flat().filter((p) => p && p.alive).length : null };
+    });
+    const canvas = await drawStandings({
+      title: S.title, pot: money(pot()), sub: `${S.participants.length} entries × ${money(+S.buyIn || 0)}`,
+      when: 'Updated ' + new Date().toLocaleString('en-IE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+      prizes: PRIZES.map((pr) => ({ amount: money((pot() * (+S.split[pr.k] || 0)) / 100), label: pr.l, text: prizeInfo(pr).txt })),
+      cats: CATS.map((c) => c.l), rows,
+      legend: [{ c: '#fffdf7', l: 'Still in' }, ...STAGES.map((s) => ({ c: s.c, l: s.v >= 7 ? s.l : s.l + ' exit' }))],
+      url: location.href.split('#')[0].replace(/^https?:\/\//, ''),
+    });
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const file = new File([blob], 'sweepstake-standings.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: S.title }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast('Image saved — post it in the group chat');
+  } catch (e) { toast('Could not make the image: ' + (e?.message || e)); }
+  finally { btn.disabled = false; }
+}
+$('#shareImg').addEventListener('click', shareImage);
 $('#sq').addEventListener('input', renderGrid);
 $('#ssort').addEventListener('change', renderGrid);
 $('#copyTxt').addEventListener('click', async () => {
@@ -652,7 +722,8 @@ $('#copyTxt').addEventListener('click', async () => {
 // fixtures
 $('#rtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (b) { fxRound = +b.dataset.r; renderFixtures(); } });
 $('#fq').addEventListener('input', renderFixtures);
-$('#fown').addEventListener('change', renderFixtures);
+$('#fshow').addEventListener('change', renderFixtures);
+$('#me').addEventListener('change', (e) => { setMe(e.target.value); if (e.target.value) toast('Saved on this phone — your card is now at the top'); });
 $('#fxList').addEventListener('change', (e) => {
   const inp = e.target.closest('input[data-k]'), card = e.target.closest('.match');
   if (!inp || !card || !admin) return;
@@ -864,6 +935,13 @@ async function updateWho() {
   $('#who').textContent = em ? `Signed in as ${em}` : '';
   $('#adminBtn').textContent = admin ? 'Sign out' : 'Admin sign in';
 }
+
+// add to home screen: Android/Chrome offers a prompt; iPhone needs Share → Add to Home Screen
+let installEvt = null;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; $('#installBtn').hidden = false; $('#installHint').hidden = true; });
+$('#installBtn').addEventListener('click', async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#installBtn').hidden = true; });
+if (!standalone && /iphone|ipad|ipod/i.test(navigator.userAgent)) { $('#installHint').hidden = false; $('#installHint').textContent = 'Tip: tap Share, then "Add to Home Screen" to keep this as an app.'; }
 
 /* ================================================================ boot */
 (async () => {
