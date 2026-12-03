@@ -137,3 +137,6 @@ footer button{min-height:36px;font-size:14px}
 .field{display:block;margin-bottom:12px}.field input{width:100%;margin-top:4px}
 .badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#f3c816;color:#141414;margin-left:8px;vertical-align:3px}
 @media(max-width:700px){.wheels{grid-template-columns:minmax(0,1fr)}.drawbar{grid-template-columns:minmax(0,1fr)}}
+.wk{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px}
+.wk.new{background:var(--green);color:#fff}.wk.diff{background:#ee7b1c;color:#fff}.wk.avg{background:var(--line);color:var(--ink)}
+#wikiPanel ul.list li{justify-content:flex-start;flex-wrap:wrap;gap:6px}

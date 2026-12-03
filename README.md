@@ -34,6 +34,8 @@ The 2026/27 first-round draw is included in bracket order (`js/draw-2026-27.js`)
 - The loser is marked out in that round, and the grid colours update.
 - A player's tournament average is the mean of their match averages and is used as the tie-breaker.
 
+**Check results on Wikipedia** (Fixtures page, admin only) reads the tournament's Wikipedia page, which volunteers update within minutes of each match. It lists anything new or different from what you entered. You can then take all of Wikipedia's results, or only fill the gaps and keep your own scores. The page name is set in Settings.
+
 Players are matched to the bracket by name (ignoring accents and case). The Players and Fixtures pages warn you about any that don't match.
 
 ### Prizes

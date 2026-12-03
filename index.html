@@ -53,6 +53,8 @@
     <p class="mute small" id="fxNote" style="margin:0"></p>
     <div class="rtabs" id="rtabs"></div>
     <div id="fxWarn"></div>
+    <div class="row" style="margin-bottom:12px"><button id="wikiBtn" hidden>Check results on Wikipedia</button></div>
+    <div id="wikiPanel"></div>
     <div id="fxList"></div>
   </div></section>
 
@@ -150,6 +152,11 @@
       <p class="small mute">The 64 first-round matches in bracket order, one per line, like <b>(1) Luke Littler v Christian Kist</b>. A match keeps its score only while both names stay the same.</p>
       <textarea id="dIn" style="min-height:220px;font-size:14px"></textarea>
       <div class="row" style="margin-top:10px"><button class="go" id="dSave">Save draw</button><button id="dLoad">Load the 2026/27 draw</button><span class="small" id="dNote"></span></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Wikipedia results page</h3>
+      <p class="small mute">The page "Check results on Wikipedia" reads, as it appears in the page's web address (spaces or underscores both work).</p>
+      <div class="row"><input id="wPage" style="flex:1 1 280px" aria-label="Wikipedia page name"><button class="go" id="wSave">Save</button></div>
     </div>
     <div class="card" style="margin-top:18px">
       <h3>Backup</h3>

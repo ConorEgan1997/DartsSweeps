@@ -3,6 +3,7 @@ import { randInt, randFrac } from './rng.js';
 import { Wheel } from './wheel.js';
 import { DRAW_2026_27 } from './draw-2026-27.js';
 import { CATEGORIES_2026_27 } from './categories-2026-27.js';
+import { fetchWikiHTML, parseResults, pairKey } from './wiki.js';
 
 /* ================================================================ constants */
 const CATS = [
@@ -29,7 +30,8 @@ const blankMain = () => ({
   title: 'World Darts Championship Sweepstake', buyIn: 20, split: { overall: 50, pt: 25, int: 25 },
   participants: [], players: [], draws: { pdc: [], pt: [], int: [] },
 });
-const blankFx = () => ({ draw: [], scores: {} });
+const WIKI_DEFAULT = '2027 PDC World Darts Championship';
+const blankFx = () => ({ draw: [], scores: {}, wiki: WIKI_DEFAULT });
 
 /* ================================================================ state */
 let S = blankMain(), F = blankFx();
@@ -65,7 +67,7 @@ function normalizeMain(d) {
   o.players.forEach((p) => { p.exit = +p.exit || 0; p.avg = p.avg === '' || p.avg == null ? null : +p.avg; });
   return o;
 }
-const normalizeFx = (d) => ({ draw: Array.isArray(d?.draw) ? d.draw : [], scores: d?.scores && typeof d.scores === 'object' ? d.scores : {} });
+const normalizeFx = (d) => ({ draw: Array.isArray(d?.draw) ? d.draw : [], scores: d?.scores && typeof d.scores === 'object' ? d.scores : {}, wiki: d?.wiki || WIKI_DEFAULT });
 
 /* ================================================================ fixtures bracket */
 function bracket() {
@@ -228,6 +230,8 @@ function renderFixtures() {
     const miss = S.players.filter((p) => !DI[norm(p.name)]).map((p) => p.name);
     $('#fxWarn').innerHTML = miss.length ? `<div class="warn"><b>${miss.length} sweepstake player${miss.length > 1 ? 's' : ''} not found in the draw</b>, so their results won't update by themselves: ${miss.map(esc).join(', ')}. Check the spelling on the Players tab.</div>` : '';
   } else $('#fxWarn').innerHTML = '';
+  $('#wikiBtn').hidden = !admin || F.draw.length !== 64;
+  if (wikiRows) renderWiki();
   if (F.draw.length !== 64) {
     $('#fxList').innerHTML = `<div class="empty-state">${admin ? 'Load the World Championship draw from Settings.' : 'Fixtures coming soon.'}</div>`;
     return;
@@ -258,6 +262,85 @@ function patchCard(card, m) {
     rows[i].classList.toggle('lose', !!(m.w && m.w !== p));
   });
 }
+/* ---------- check results against Wikipedia ---------- */
+let wikiRows = null, wikiPlan = null;
+/** Work through the rounds in order (each round's winners decide the next round's matches). */
+function planWiki(rows, mode) {
+  const idx = new Map(rows.map((w) => [pairKey(w.p[0], w.p[1]), w]));
+  const saved = F, sim = { ...F, scores: { ...F.scores } }, list = [];
+  try {
+    for (let r = 0; r < 7; r++) {
+      F = sim;
+      const Bs = bracket();
+      for (const m of Bs[r]) {
+        if (!m.a || !m.b) continue;
+        const w = idx.get(pairKey(m.a.n, m.b.n)); if (!w) continue;
+        const flip = norm(w.p[0]) !== norm(m.a.n);
+        const sa = flip ? w.s[1] : w.s[0], sb = flip ? w.s[0] : w.s[1];
+        const aa = flip ? w.avg[1] : w.avg[0], ab = flip ? w.avg[0] : w.avg[1];
+        if (sa === sb || Math.max(sa, sb) !== TO[r]) continue; // not finished (or not this format)
+        const key = r + '-' + m.i, raw = sim.scores[key];
+        const cur = raw && raw.na === m.a.n && raw.nb === m.b.n && raw.a != null && raw.b != null ? raw : null;
+        let kind = 'same';
+        if (!cur) kind = 'new';
+        else if (cur.a !== sa || cur.b !== sb) kind = 'diff';
+        else if ((aa != null && cur.aa !== aa) || (ab != null && cur.ab !== ab)) kind = 'avg';
+        const next = { na: m.a.n, nb: m.b.n, a: sa, b: sb, aa: aa ?? raw?.aa ?? null, ab: ab ?? raw?.ab ?? null };
+        if (mode === 'gaps' && cur) { // keep what was typed; only fill missing averages
+          next.a = cur.a; next.b = cur.b;
+          next.aa = cur.aa ?? aa ?? null; next.ab = cur.ab ?? ab ?? null;
+        }
+        list.push({ r, key, a: m.a.n, b: m.b.n, kind, cur, wiki: { a: sa, b: sb, aa, ab }, next });
+        sim.scores[key] = next;
+      }
+    }
+  } finally { F = saved; }
+  const changed = list.filter((c) => JSON.stringify(c.next) !== JSON.stringify(c.cur ? { na: c.cur.na, nb: c.cur.nb, a: c.cur.a, b: c.cur.b, aa: c.cur.aa ?? null, ab: c.cur.ab ?? null } : null));
+  return { list, sim, changed };
+}
+const fmtAvg = (x) => (x == null ? '' : ` (${x})`);
+function renderWiki() {
+  const el = $('#wikiPanel');
+  if (!admin || !wikiRows) { el.innerHTML = ''; return; }
+  const all = planWiki(wikiRows, 'all'), gaps = planWiki(wikiRows, 'gaps');
+  wikiPlan = { all, gaps };
+  const L = all.list, cnt = (k) => L.filter((c) => c.kind === k).length;
+  const rows = L.filter((c) => c.kind !== 'same').map((c) => {
+    const w = `${esc(c.a)} ${c.wiki.a}–${c.wiki.b} ${esc(c.b)}`;
+    const label = { new: 'New', diff: 'Different', avg: 'Averages' }[c.kind];
+    const mine = c.kind === 'diff' ? ` <span class="mute">· you have ${c.cur.a}–${c.cur.b}</span>` : '';
+    return `<li><span class="wk ${c.kind}">${label}</span> <span class="mute small">${RN[c.r][0]}</span> ${w}<span class="mute small">${esc(fmtAvg(c.wiki.aa))} v${esc(fmtAvg(c.wiki.ab))}</span>${mine}</li>`;
+  }).join('');
+  el.innerHTML = `<div class="card" style="margin-bottom:14px">
+    <div class="fxbar"><h3 style="font-size:22px">Results from Wikipedia</h3><button class="x" id="wikiClose">Close</button></div>
+    <p class="small mute" style="margin:4px 0 10px">${L.length} finished matches found · ${cnt('same')} match what you entered · ${cnt('new')} new · ${cnt('diff')} different · ${cnt('avg')} with averages to add</p>
+    ${rows ? `<ul class="list" style="max-height:320px;overflow:auto;margin-bottom:12px">${rows}</ul>` : '<p>Everything you entered matches Wikipedia.</p>'}
+    <div class="row">
+      ${all.changed.length ? `<button class="go" id="wikiAll">Use Wikipedia for all ${all.changed.length}${cnt('diff') ? ` (replaces ${cnt('diff')} of yours)` : ''}</button>` : ''}
+      ${cnt('diff') && gaps.changed.length ? `<button id="wikiGaps">Only fill gaps, keep my scores (${gaps.changed.length})</button>` : ''}
+    </div>
+    <p class="small mute" style="margin:10px 0 0">Source: <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(F.wiki.replace(/ /g, '_'))}" target="_blank" rel="noopener">Wikipedia: ${esc(F.wiki)}</a>. Volunteers edit it, so check anything that looks odd.</p>
+  </div>`;
+}
+async function checkWiki() {
+  const btn = $('#wikiBtn'); btn.disabled = true; btn.textContent = 'Checking…';
+  try {
+    const names = F.draw.flatMap((m) => [m.a.n, m.b.n]);
+    wikiRows = parseResults(await fetchWikiHTML(F.wiki), names);
+    if (!wikiRows.length) toast('No finished results found on the Wikipedia page yet.');
+    renderWiki();
+  } catch (e) {
+    toast('Could not read Wikipedia: ' + (e?.message || e) + '. Check the page name in Settings.');
+  } finally { btn.disabled = false; btn.textContent = 'Check results on Wikipedia'; }
+}
+function applyWiki(mode) {
+  const plan = wikiPlan && wikiPlan[mode]; if (!plan) return;
+  F = { ...F, scores: plan.sim.scores };
+  toast(`${plan.changed.length} result${plan.changed.length === 1 ? '' : 's'} updated from Wikipedia`);
+  save('fixtures');
+  renderWiki();
+}
+
 function autoRound() {
   if (fxAuto || F.draw.length !== 64) return;
   fxAuto = true; derive();
@@ -444,6 +527,7 @@ function renderPlayers() {
 function drawText() { return F.draw.map((m) => `${m.a.s ? '(' + m.a.s + ') ' : ''}${m.a.n} v ${m.b.s ? '(' + m.b.s + ') ' : ''}${m.b.n}`).join('\n'); }
 function renderSettings() {
   if (document.activeElement !== $('#dIn')) $('#dIn').value = drawText();
+  if (document.activeElement !== $('#wPage')) $('#wPage').value = F.wiki;
   if ($('#setMain').contains(document.activeElement)) return;
   $('#sTitle').value = S.title; $('#sBuy').value = S.buyIn;
   $('#sO').value = S.split.overall; $('#sP').value = S.split.pt; $('#sI').value = S.split.int;
@@ -565,6 +649,13 @@ $('#fxList').addEventListener('change', (e) => {
 });
 $('#fxList').addEventListener('focusout', (e) => {
   if (fxStale && !$('#fxList').contains(e.relatedTarget)) setTimeout(() => { if (!$('#fxList').contains(document.activeElement)) renderFixtures(); }, 0);
+});
+
+$('#wikiBtn').addEventListener('click', checkWiki);
+$('#wikiPanel').addEventListener('click', (e) => {
+  if (e.target.id === 'wikiClose') { wikiRows = null; renderWiki(); }
+  if (e.target.id === 'wikiAll') applyWiki('all');
+  if (e.target.id === 'wikiGaps') applyWiki('gaps');
 });
 
 // draw
@@ -697,6 +788,10 @@ $('#dSave').addEventListener('click', () => {
   }
   if (draw.length !== 64) { $('#dNote').textContent = `Found ${draw.length} matches — the draw needs 64.`; return; }
   setDraw(draw);
+});
+$('#wSave').addEventListener('click', () => {
+  const v = $('#wPage').value.trim() || WIKI_DEFAULT;
+  F = { ...F, wiki: v }; wikiRows = null; save('fixtures'); toast('Wikipedia page saved');
 });
 $('#dLoad').addEventListener('click', () => setDraw(JSON.parse(JSON.stringify(DRAW_2026_27))));
 $('#bCopy').addEventListener('click', async () => {
