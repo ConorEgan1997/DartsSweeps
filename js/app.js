@@ -2,6 +2,7 @@ import { createStore } from './store.js';
 import { randInt, randFrac } from './rng.js';
 import { Wheel } from './wheel.js';
 import { DRAW_2026_27 } from './draw-2026-27.js';
+import { CATEGORIES_2026_27 } from './categories-2026-27.js';
 
 /* ================================================================ constants */
 const CATS = [
@@ -128,16 +129,19 @@ function leaders(cat) {
   rows.sort((a, b) => cmp(a.p, b.p));
   return rows.length ? rows.filter((r) => cmp(r.p, rows[0].p) === 0) : [];
 }
+// Only players someone drew count. If an undrawn player goes furthest, the prize
+// simply goes to the furthest-going player that someone does have.
 function prizeInfo(pr) {
   const L = leaders(pr.cat);
   if (!L.length) return { html: '<span style="color:#b9b29e">Draw not made yet</span>', txt: 'Draw not made yet' };
   const top = L[0].p;
-  const aliveIn = (pid) => PK.some((k) => k.pid === pid && (!pr.cat || k.cat === pr.cat) && pById(k.player) && !pById(k.player).exit);
-  if ((!pr.cat && top.exit !== 8) || (L.length > 4 && !top.exit)) {
-    const n = S.participants.filter((x) => aliveIn(x.id)).length;
+  const inScope = (k) => !pr.cat || k.cat === pr.cat;
+  const anyAlive = PK.some((k) => inScope(k) && pById(k.player) && !pById(k.player).exit);
+  const decided = !anyAlive; // every drawn player in this category is out, or has won
+  if (!decided && (!pr.cat || (L.length > 4 && !top.exit))) {
+    const n = S.participants.filter((x) => PK.some((k) => k.pid === x.id && inScope(k) && pById(k.player) && !pById(k.player).exit)).length;
     return { html: `<b>${n}</b> still in with a chance`, txt: `${n} still in with a chance` };
   }
-  const decided = pr.cat ? !PK.some((k) => k.cat === pr.cat && pById(k.player) && !pById(k.player).exit) : top.exit === 8;
   const tag = decided ? (L.length > 1 ? '<span class="tag">Tied</span>' : '<span class="tag won">Won</span>') : '<span class="tag">Leading</span>';
   return {
     html: L.map((r) => `<b>${esc(r.x.name)}</b> · ${esc(r.p.name)} <span style="color:#b9b29e">${esc(stageTxt(r.p))}${r.p.avg ? ' · avg ' + esc(r.p.avg) : ''}</span>`).join('<br>') + ' ' + tag,
@@ -430,7 +434,8 @@ function renderPlayers() {
   $('#drawNames').innerHTML = F.draw.flatMap((m) => [m.a, m.b]).filter((p) => !used.has(norm(p.n))).map((p) => `<option value="${esc(p.n)}">`).join('');
   $('#pcols').innerHTML = CATS.map((c) => {
     const ps = S.players.filter((p) => p.cat === c.k), cl = need ? (ps.length >= need ? 'ok' : 'bad') : '';
-    return `<div class="card" data-cat="${c.k}"><h3>${c.l}</h3><div class="count ${cl}">${ps.length} added${need ? ` · ${need} needed for the draw` : ''}</div>
+    const spare = need && ps.length > need ? ` · ${ps.length - need} will be left on the wheel (they don't count for prizes)` : '';
+    return `<div class="card" data-cat="${c.k}"><h3>${c.l}</h3><div class="count ${cl}">${ps.length} added${need ? ` · ${need} needed for the draw` : ''}${spare}</div>
       <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="pone" list="drawNames" placeholder="Type a name" aria-label="Add a ${c.s} player" style="flex:1"><button class="go plone">Add</button></div>
       <details style="margin-top:8px"><summary class="small">Paste several</summary><textarea class="padd" placeholder="One player per line" style="margin-top:8px"></textarea><button class="go pladd" style="margin-top:8px">Add to ${c.s}</button></details>
       <ul class="list">${ps.map((p) => `<li data-id="${esc(p.id)}"><span>${esc(p.name)}${!DI[norm(p.name)] && F.draw.length ? ' <span class="small" style="color:#ee7b1c">not in draw</span>' : ''}${ownerOf(p.id) ? ` <span class="small mute">· ${esc(partName(ownerOf(p.id).pid))}</span>` : ''}</span><button class="x pldel" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')}</ul></div>`;
@@ -647,6 +652,18 @@ $('#pcols').addEventListener('click', async (e) => {
     if (steps(cat).some((s) => s.player === id || (s.lw || []).includes(id))) { toast(`${p.name} has already been on the draw wheel — reset the ${CAT[cat].s} draw first to remove them.`); return; }
     if (await ask(`Remove ${p.name}?`)) { S.players = S.players.filter((x) => x.id !== id); save('main'); }
   }
+});
+$('#loadCats').addEventListener('click', async () => {
+  const total = Object.values(CATEGORIES_2026_27).reduce((n, l) => n + l.length, 0);
+  if (!(await ask(`Add the ${total} players from the 2026/27 category lists (40 PDC, 40 Pro Tour, 48 international)? Names already added are skipped.`))) return;
+  const have = new Set(S.players.map((p) => norm(p.name)));
+  let added = 0;
+  for (const c of CATS) for (const n of CATEGORIES_2026_27[c.k]) {
+    if (have.has(norm(n))) continue;
+    have.add(norm(n)); added++;
+    S.players.push({ id: uid(), name: n, cat: c.k, exit: 0, avg: null });
+  }
+  save('main'); toast(added ? `${added} players added` : 'All of them were already added');
 });
 $('#pcols').addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.classList.contains('pone')) { e.preventDefault(); e.target.closest('.row').querySelector('.plone').click(); }
