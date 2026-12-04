@@ -444,12 +444,16 @@ function renderDrawInfo() {
   const need = S.participants.length * PER;
   $('#dBar').style.width = need ? Math.min(100, (made / need) * 100) + '%' : '0';
   $('#dCount').textContent = need ? `${made} of ${need} ${c.s} picks made` : 'No participants yet';
+  // a spin that is saved but not yet shown on the wheel counts as still spinning
+  const busy = animating || (cursor[dcat] ?? totalActions(dcat)) < totalActions(dcat);
   // owner controls
   $('#dOwner').hidden = !admin;
   if (admin) {
     const pl = pool(dcat).length, el = eligible(dcat).length;
     const spin = $('#spin');
-    if (pend) spin.textContent = `Spin for ${partName(pend.pid)}'s player`;
+    // the result is saved before the wheel stops, so say nothing about it until the animation ends
+    if (busy) spin.textContent = 'Spinning…';
+    else if (pend) spin.textContent = `Spin for ${partName(pend.pid)}'s player`;
     else if (!el) spin.textContent = `${c.s} draw complete`;
     else spin.textContent = 'Spin for a participant';
     spin.disabled = animating || (!pend && (!el || !pl)) || (pend && !pl);
@@ -464,8 +468,10 @@ function renderDrawInfo() {
   $('#dDone').hidden = !showDone;
   $('#dRes').hidden = showDone;
   if (showDone) $('#dDone').innerHTML = `<b>The ${c.s} draw is complete.</b> ${pool(dcat).length ? `${pool(dcat).length} ${c.s} player${pool(dcat).length > 1 ? 's were' : ' was'} left undrawn. ` : ''}Tap <b>Watch the replay</b> to see every spin.`;
-  $('#wPcap').textContent = `${eligible(dcat).length} still to get two`;
-  $('#wLcap').textContent = `${pool(dcat).length} ${c.s} players left`;
+  if (!busy) { // counts change only once the spin has been shown
+    $('#wPcap').textContent = `${eligible(dcat).length} still to get two`;
+    $('#wLcap').textContent = `${pool(dcat).length} ${c.s} players left`;
+  }
   if (!animating && !holdWheels) idleWheels();
 }
 function idleWheels() {
