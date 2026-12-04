@@ -196,6 +196,13 @@
   <p class="small" id="lErr" style="color:var(--red);min-height:1.2em;margin:0 0 10px"></p>
   <div class="row" style="justify-content:flex-end"><button type="button" id="lCancel">Cancel</button><button class="pri" type="submit">Sign in</button></div>
 </form></div>
+<div class="modal" id="shareModal"><div class="box">
+  <h3 style="font-size:26px;margin-bottom:4px">Share an image</h3>
+  <p class="small mute" style="margin:0 0 14px">Posts straight to WhatsApp or anywhere else from your phone's share menu.</p>
+  <button class="go shareopt" data-kind="summary" style="width:100%;text-align:left;min-height:64px;margin-bottom:10px">Who's still in<br><span style="font-weight:500;font-size:14px;opacity:.9">Prizes, latest results and the players left. Best for daily updates.</span></button>
+  <button class="shareopt" data-kind="grid" style="width:100%;text-align:left;min-height:64px">The full draw<br><span style="font-weight:500;font-size:14px;color:var(--mute)">Everyone's six players. Best right after the draw.</span></button>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button id="shareCancel">Cancel</button></div>
+</div></div>
 <div class="modal" id="modal"><div class="box"><p id="mText" style="margin-top:0;font-size:18px"></p><div class="row" style="justify-content:flex-end"><button id="mNo">Cancel</button><button class="pri" id="mYes">Yes</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script type="module" src="js/app.js"></script>

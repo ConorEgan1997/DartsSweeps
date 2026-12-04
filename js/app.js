@@ -4,7 +4,7 @@ import { Wheel } from './wheel.js';
 import { DRAW_2026_27 } from './draw-2026-27.js';
 import { CATEGORIES_2026_27 } from './categories-2026-27.js';
 import { fetchWikiHTML, parseResults, pairKey } from './wiki.js';
-import { drawStandings } from './shareimg.js';
+import { drawStandings, drawSummary } from './shareimg.js';
 
 /* ================================================================ constants */
 const CATS = [
@@ -336,7 +336,7 @@ function planWiki(rows, mode) {
         if (!cur) kind = 'new';
         else if (cur.a !== sa || cur.b !== sb) kind = 'diff';
         else if ((aa != null && cur.aa !== aa) || (ab != null && cur.ab !== ab)) kind = 'avg';
-        const next = { na: m.a.n, nb: m.b.n, a: sa, b: sb, aa: aa ?? raw?.aa ?? null, ab: ab ?? raw?.ab ?? null };
+        const next = { na: m.a.n, nb: m.b.n, a: sa, b: sb, aa: aa ?? raw?.aa ?? null, ab: ab ?? raw?.ab ?? null, t: raw?.t || Date.now() };
         if (mode === 'gaps' && cur) { // keep what was typed; only fill missing averages
           next.a = cur.a; next.b = cur.b;
           next.aa = cur.aa ?? aa ?? null; next.ab = cur.ab ?? ab ?? null;
@@ -346,7 +346,8 @@ function planWiki(rows, mode) {
       }
     }
   } finally { F = saved; }
-  const changed = list.filter((c) => JSON.stringify(c.next) !== JSON.stringify(c.cur ? { na: c.cur.na, nb: c.cur.nb, a: c.cur.a, b: c.cur.b, aa: c.cur.aa ?? null, ab: c.cur.ab ?? null } : null));
+  const strip = (o) => (o ? { na: o.na, nb: o.nb, a: o.a, b: o.b, aa: o.aa ?? null, ab: o.ab ?? null } : null);
+  const changed = list.filter((c) => JSON.stringify(strip(c.next)) !== JSON.stringify(strip(c.cur)));
   return { list, sim, changed };
 }
 const fmtAvg = (x) => (x == null ? '' : ` (${x})`);
@@ -680,27 +681,72 @@ function setAdmin(on) {
 /* ================================================================ events */
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(b.dataset.v); });
 addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v && $('#v-' + v)) show(v); });
-async function shareImage() {
+function latestResults() {
+  const done = [];
+  B.forEach((ms) => ms.forEach((m) => { if (m.w) done.push({ m, t: F.scores[m.r + '-' + m.i]?.t || 0 }); }));
+  if (!done.length) return { title: '', list: [] };
+  const maxT = Math.max(...done.map((d) => d.t));
+  let pick, title;
+  if (maxT) { pick = done.filter((d) => d.t >= maxT - 18 * 3600e3); title = 'Latest results'; }
+  else { const r = Math.max(...done.map((d) => d.m.r)); pick = done.filter((d) => d.m.r === r).slice(-8); title = RN[r][0] + ' results'; }
+  pick.sort((a, b) => a.m.r - b.m.r || a.m.i - b.m.i);
+  const own = ownMap();
+  const list = pick.slice(-10).map(({ m }) => ({
+    w: m.w.n, l: m.l.n, ws: m.w === m.a ? m.sa : m.sb, ls: m.w === m.a ? m.sb : m.sa,
+    wo: own[norm(m.w.n)] || '', lo: own[norm(m.l.n)] || '',
+  }));
+  return { title: pick.length > 10 ? `${title} (last 10)` : title, list };
+}
+function stageLine() {
+  const r = B.findIndex((ms) => ms.some((m) => m.a && m.b && !m.w));
+  if (r < 0) return B[6][0].w ? 'Tournament over' : 'Before round 1';
+  const started = B[r].some((m) => m.w);
+  return started ? `${RN[r][0]} in progress` : r ? `After ${RN[r - 1][0].toLowerCase()}` : 'Before round 1';
+}
+function prizeTile(pr) {
+  const { L, inScope, decided, each, amount } = prizeState(pr);
+  const base = { amount: money(amount), label: pr.l };
+  if (!L.length) return { ...base, status: '', big: 'Draw not made', small: '' };
+  const top = L[0].p;
+  if (!decided && (!pr.cat || (L.length > 4 && !top.exit))) {
+    const n = S.participants.filter((x) => PK.some((k) => k.pid === x.id && inScope(k) && pById(k.player) && !pById(k.player).exit)).length;
+    return { ...base, status: '', big: `${n} still in`, small: 'with a chance' };
+  }
+  return { ...base, status: decided ? (L.length > 1 ? `Tied · ${money(each)} each` : 'Won') : 'Leading',
+    big: L.map((r) => r.x.name).join(' & '),
+    small: L.map((r) => `${r.p.name} · ${stageTxt(r.p).toLowerCase()}${r.p.avg ? ' · avg ' + r.p.avg : ''}`).join(' / ') };
+}
+async function shareImage(kind) {
   if (!S.participants.length) { toast('Nothing to share yet'); return; }
-  const btn = $('#shareImg'); btn.disabled = true;
   try {
-    const pk = (p) => (p ? { name: p.name, alive: !p.exit, color: p.exit ? STAGE[p.exit].c : '', dark: p.exit ? !!STAGE[p.exit].d : false,
-      label: p.exit ? (p.exit >= 7 ? STAGE[p.exit].l : 'Out in ' + STAGE[p.exit].l.toLowerCase()) : 'Still in' + (p.avg ? ' · ' + p.avg : '') } : null);
-    let rows = S.participants.map((x) => {
-      const picks = CATS.map((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl); return pk(k ? pById(k.player) : null); }));
-      const drawn = PK.some((k) => k.pid === x.id);
-      return { name: x.name, me: x.id === ME, picks, alive: drawn ? picks.flat().filter((p) => p && p.alive).length : null };
-    });
-    const canvas = await drawStandings({
-      title: S.title, pot: money(pot()), sub: `${S.participants.length} entries × ${money(+S.buyIn || 0)}`,
-      when: 'Updated ' + new Date().toLocaleString('en-IE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-      prizes: PRIZES.map((pr) => ({ amount: money((pot() * (+S.split[pr.k] || 0)) / 100), label: pr.l, text: prizeInfo(pr).txt })),
-      cats: CATS.map((c) => c.l), rows,
-      legend: [{ c: '#fffdf7', l: 'Still in' }, ...STAGES.map((s) => ({ c: s.c, l: s.v >= 7 ? s.l : s.l + ' exit' }))],
-      url: location.href.split('#')[0].replace(/^https?:\/\//, ''),
-    });
+    const when = 'Updated ' + new Date().toLocaleString('en-IE', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const url = location.href.split('#')[0].replace(/^https?:\/\//, '');
+    const prizes = PRIZES.map((pr) => ({ amount: money((pot() * (+S.split[pr.k] || 0)) / 100), label: pr.l, text: prizeInfo(pr).txt }));
+    let canvas;
+    if (kind === 'summary') {
+      const ranked = S.participants.map((x, i) => {
+        const players = PK.filter((k) => k.pid === x.id).map((k) => pById(k.player)).filter((p) => p && !p.exit)
+          .sort((a, b) => CATS.findIndex((c) => c.k === a.cat) - CATS.findIndex((c) => c.k === b.cat));
+        return { name: x.name, me: x.id === ME, n: players.length, players, i, drawn: PK.some((k) => k.pid === x.id) };
+      });
+      const alive = ranked.filter((r) => r.n).sort((a, b) => b.n - a.n || a.i - b.i);
+      const lr = latestResults();
+      canvas = await drawSummary({ title: S.title, pot: money(pot()), stage: stageLine(), when, prizes: PRIZES.map(prizeTile), url,
+        latest: lr.list, latestTitle: lr.title, ranked: alive, outOfIt: ranked.filter((r) => r.drawn && !r.n).map((r) => r.name) });
+    } else {
+      const pk = (p) => (p ? { name: p.name, alive: !p.exit, color: p.exit ? STAGE[p.exit].c : '', dark: p.exit ? !!STAGE[p.exit].d : false,
+        label: p.exit ? (p.exit >= 7 ? STAGE[p.exit].l : 'Out in ' + STAGE[p.exit].l.toLowerCase()) : 'Still in' + (p.avg ? ' · ' + p.avg : '') } : null);
+      const rows = S.participants.map((x) => {
+        const picks = CATS.map((c) => [1, 2].map((sl) => { const k = pickOf(x.id, c.k, sl); return pk(k ? pById(k.player) : null); }));
+        const drawn = PK.some((k) => k.pid === x.id);
+        return { name: x.name, me: x.id === ME, picks, alive: drawn ? picks.flat().filter((p) => p && p.alive).length : null };
+      });
+      const fresh = !EP.some((p) => p.exit);
+      canvas = await drawStandings({ fresh, title: S.title, pot: money(pot()), sub: `${S.participants.length} entries × ${money(+S.buyIn || 0)}`, when, prizes,
+        cats: CATS.map((c) => c.l), rows, legend: [{ c: '#fffdf7', l: 'Still in' }, ...STAGES.map((s) => ({ c: s.c, l: s.v >= 7 ? s.l : s.l + ' exit' }))], url });
+    }
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
-    const file = new File([blob], 'sweepstake-standings.png', { type: 'image/png' });
+    const file = new File([blob], kind === 'summary' ? 'sweepstake-still-in.png' : 'sweepstake-full-draw.png', { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: S.title }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
@@ -709,9 +755,13 @@ async function shareImage() {
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast('Image saved — post it in the group chat');
   } catch (e) { toast('Could not make the image: ' + (e?.message || e)); }
-  finally { btn.disabled = false; }
 }
-$('#shareImg').addEventListener('click', shareImage);
+$('#shareModal').addEventListener('click', (e) => {
+  const opt = e.target.closest('.shareopt');
+  if (opt) { $('#shareModal').classList.remove('on'); shareImage(opt.dataset.kind); }
+  else if (e.target.id === 'shareCancel' || e.target.id === 'shareModal') $('#shareModal').classList.remove('on');
+});
+$('#shareImg').addEventListener('click', () => $('#shareModal').classList.add('on'));
 $('#sq').addEventListener('input', renderGrid);
 $('#ssort').addEventListener('change', renderGrid);
 $('#copyTxt').addEventListener('click', async () => {
@@ -736,6 +786,7 @@ $('#fxList').addEventListener('change', (e) => {
   else if (k === 'a' || k === 'b') { base[k] = Math.max(0, Math.min(TO[m.r], Math.round(+v) || 0)); inp.value = base[k]; }
   else base[k] = Math.round(Math.max(0, Math.min(180, +v || 0)) * 100) / 100;
   const sc = { ...F.scores };
+  if ((k === 'a' || k === 'b') && base.a != null && base.b != null && !base.t) base.t = Date.now(); // when the result came in (for "latest results")
   if (['a', 'b', 'aa', 'ab'].every((x) => base[x] == null)) delete sc[key]; else sc[key] = base;
   F = { ...F, scores: sc };
   fxTyping = true; // the browser may have dropped focus mid-Tab; don't rebuild the list now
