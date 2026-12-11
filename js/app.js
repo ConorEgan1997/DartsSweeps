@@ -5,6 +5,7 @@ import { DRAW_2026_27 } from './draw-2026-27.js';
 import { CATEGORIES_2026_27 } from './categories-2026-27.js';
 import { fetchWikiHTML, parseResults, pairKey } from './wiki.js';
 import { drawStandings, drawSummary } from './shareimg.js';
+import { SCHEDULE_2026_27 } from './schedule-2026-27.js';
 
 /* ================================================================ constants */
 const CATS = [
@@ -259,8 +260,16 @@ function plRow(m, side, own) {
   return `<div class="pl ${cls}"><span class="sd">${p?.s ? esc(p.s) : ''}</span>${nm}${right}</div>`;
 }
 let MYN = new Set();
-function matchHTML(m, own) {
-  return `<div class="match${m.w ? ' done' : ''}${m.stale ? ' stale' : ''}" data-r="${m.r}" data-i="${m.i}">${plRow(m, 0, own)}${plRow(m, 1, own)}${m.stale && admin ? '<div class="small" style="color:#ee7b1c">An earlier result changed — enter this score again.</div>' : ''}</div>`;
+// order of play: matches are looked up by their two players, so it works for any round
+const SCHED = new Map(SCHEDULE_2026_27.map((x, k) => [pairKey(x.p[0], x.p[1]), { ...x, k }]));
+const schedOf = (m) => (m.a && m.b ? SCHED.get(pairKey(m.a.n, m.b.n)) : null);
+const SESS = { A: 'Afternoon · 12:30', E: 'Evening · 19:00' };
+function sessLabel(x) {
+  const d = new Date(x.d + 'T12:00:00Z');
+  return `${d.toLocaleDateString('en-IE', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })} · ${SESS[x.s] || x.s}`;
+}
+function matchHTML(m, own, meta = '') {
+  return `<div class="match${m.w ? ' done' : ''}${m.stale ? ' stale' : ''}" data-r="${m.r}" data-i="${m.i}">${meta ? `<div class="mmeta">${esc(meta)}</div>` : ''}${plRow(m, 0, own)}${plRow(m, 1, own)}${m.stale && admin ? '<div class="small" style="color:#ee7b1c">An earlier result changed — enter this score again.</div>' : ''}</div>`;
 }
 let fxStale = false, fxTyping = false;
 function renderFixtures() {
@@ -287,21 +296,30 @@ function renderFixtures() {
   }
   const show = $('#fshow').value, n = 64 >> fxRound, q = norm($('#fq').value);
   const mine = new Set(PK.filter((k) => k.pid === ME).map((k) => norm(rawById(k.player)?.name)));
-  let html = '', lastQ = null, shown = 0;
-  for (const m of B[fxRound]) {
+  // Matches still to play come first, in order of play (grouped by session), then any
+  // not yet scheduled, then finished matches at the bottom in the same order.
+  const list = B[fxRound].filter((m) => {
     const ps = [m.a, m.b].filter(Boolean);
-    if (q && !ps.some((p) => norm(p.n).includes(q))) continue;
-    if (show === 'sweep' && !ps.some((p) => own[norm(p.n)])) continue;
-    if (show === 'me' && !ps.some((p) => mine.has(norm(p.n)))) continue;
-    const qt = n >= 4 ? Math.floor(m.i / (n / 4)) : -1;
-    if (qt !== lastQ) {
-      if (lastQ !== null) html += '</div>';
-      html += (qt >= 0 ? `<div class="qhead">Quarter ${qt + 1}</div>` : '<div style="height:6px"></div>') + '<div class="mlist">';
-      lastQ = qt;
-    }
-    html += matchHTML(m, own); shown++;
+    if (q && !ps.some((p) => norm(p.n).includes(q))) return false;
+    if (show === 'sweep' && !ps.some((p) => own[norm(p.n)])) return false;
+    if (show === 'me' && !ps.some((p) => mine.has(norm(p.n)))) return false;
+    return true;
+  }).map((m) => ({ m, sc: schedOf(m) }));
+  const byPlay = (x, y) => (x.sc ? x.sc.k : 1e6 + x.m.i) - (y.sc ? y.sc.k : 1e6 + y.m.i);
+  const todo = list.filter((x) => !x.m.w).sort(byPlay), done = list.filter((x) => x.m.w).sort(byPlay);
+  const quarter = (m) => (n >= 4 ? `Quarter ${Math.floor(m.i / (n / 4)) + 1}` : '');
+  let html = '', head = null;
+  const open = (h, cls = '') => { if (head !== null) html += '</div>'; html += `<div class="qhead${cls}">${esc(h)}</div><div class="mlist">`; head = h; };
+  for (const { m, sc } of todo) {
+    const h = sc ? sessLabel(sc) : (m.a && m.b ? 'Time to be confirmed' : 'Waiting for earlier results');
+    if (h !== head) open(h);
+    html += matchHTML(m, own, quarter(m));
   }
-  $('#fxList').innerHTML = shown ? html + '</div>' : '<div class="empty-state">No matches for that search.</div>';
+  if (done.length) {
+    open(`Finished (${done.length})`, ' fin');
+    for (const { m, sc } of done) html += matchHTML(m, own, [sc && sessLabel(sc).replace(/ · \d\d:\d\d$/, ''), quarter(m)].filter(Boolean).join(' · '));
+  }
+  $('#fxList').innerHTML = list.length ? html + '</div>' : '<div class="empty-state">No matches for that search.</div>';
 }
 /** Update one match card in place (keeps the cursor where it is while typing scores). */
 function patchCard(card, m) {
