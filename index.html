@@ -58,7 +58,7 @@
 
   <section class="band view" id="v-fixtures"><div class="wrap">
     <div class="fxbar">
-      <h2>Fixtures</h2>
+      <div class="row" style="gap:12px"><h2>Fixtures</h2><div class="seg" id="fxview" role="tablist" aria-label="Layout"><button data-v="list" role="tab">List</button><button data-v="bracket" role="tab">Bracket</button></div></div>
       <div class="row">
         <input id="fq" placeholder="Search a player" aria-label="Search a player" style="width:200px">
         <select id="fshow" aria-label="Which matches"><option value="">All matches</option><option value="sweep">Sweepstake players</option><option value="me" hidden>My players</option></select>
@@ -66,6 +66,7 @@
     </div>
     <p class="mute small" id="fxNote" style="margin:0"></p>
     <div class="rtabs" id="rtabs"></div>
+    <div class="rtabs" id="bqtabs" hidden></div>
     <div id="fxWarn"></div>
     <div class="row" style="margin-bottom:12px"><button id="wikiBtn" hidden>Check results on Wikipedia</button></div>
     <div id="wikiPanel"></div>

@@ -272,10 +272,48 @@ function matchHTML(m, own, meta = '') {
   return `<div class="match${m.w ? ' done' : ''}${m.stale ? ' stale' : ''}" data-r="${m.r}" data-i="${m.i}">${meta ? `<div class="mmeta">${esc(meta)}</div>` : ''}${plRow(m, 0, own)}${plRow(m, 1, own)}${m.stale && admin ? '<div class="small" style="color:#ee7b1c">An earlier result changed — enter this score again.</div>' : ''}</div>`;
 }
 let fxStale = false, fxTyping = false;
+let fxView = (() => { try { return localStorage.getItem('darts-sweepstake:fxview') || 'list'; } catch { return 'list'; } })(), fxQ = 0;
+/* ---------- bracket view (read-only) ---------- */
+const bName = (p) => { const w = p.n.split(' '); return w.length > 1 ? w[0][0] + '. ' + w.slice(1).join(' ') : p.n; };
+function bRow(m, side, own, mine) {
+  const p = side ? m.b : m.a, s = side ? m.sb : m.sa;
+  if (!p) {
+    const t = m.r ? tbdLabel(m.r, m.i, side) : 'TBD';
+    return `<div class="brow tbd" title="${esc(t)}"><span class="bs"></span><span class="bn">${esc(m.r ? t.replace('Winner of ', '') : t)}</span><span class="bsc"></span></div>`;
+  }
+  const o = own[norm(p.n)], cls = [m.w ? (m.w === p ? 'win' : 'lose') : '', mine.has(norm(p.n)) ? 'mine' : ''].join(' ');
+  return `<div class="brow ${cls}" title="${esc(p.n + (o ? ' · ' + o : ''))}"><span class="bs">${p.s ? esc(p.s) : ''}</span><span class="bn">${esc(bName(p))}${o ? `<span class="bo"> · ${esc(o)}</span>` : ''}</span><span class="bsc">${s ?? ''}</span></div>`;
+}
+function renderBracket(own, mine, q, show) {
+  const quarters = [0, 1, 2, 3].map((k) => { const top = F.draw[k * 16]?.a; return `Quarter ${k + 1}${top ? ' · ' + bName(top).replace(/^\w\. /, '') : ''}`; });
+  $('#bqtabs').innerHTML = [...quarters, 'Finals'].map((l, k) => `<button data-q="${k}" class="${k === fxQ ? 'on' : ''}">${esc(l)}</button>`).join('');
+  const cols = fxQ < 4 ? [0, 1, 2, 3, 4].map((r) => { const per = (64 >> r) / 4; return { r, ms: B[r].slice(fxQ * per, (fxQ + 1) * per) }; })
+    : [4, 5, 6].map((r) => ({ r, ms: B[r] }));
+  const box = (m) => {
+    const ps = [m.a, m.b].filter(Boolean);
+    const hit = q && ps.some((p) => norm(p.n).includes(q));
+    const keep = show === 'sweep' ? ps.some((p) => own[norm(p.n)]) : show === 'me' ? ps.some((p) => mine.has(norm(p.n))) : true;
+    return `<div class="bslot"><div class="bbox${hit ? ' hl' : ''}${(q && !hit) || !keep ? ' dim' : ''}">${bRow(m, 0, own, mine)}${bRow(m, 1, own, mine)}</div></div>`;
+  };
+  const body = (ms) => {
+    if (ms.length === 1) return `<div class="bpair single">${box(ms[0])}</div>`;
+    let h = ''; for (let k = 0; k < ms.length; k += 2) h += `<div class="bpair">${box(ms[k])}${box(ms[k + 1])}</div>`; return h;
+  };
+  let html = cols.map((c) => `<div class="bcol"><div class="bhead">${RN[c.r][0]}<small>${RN[c.r][1]}</small></div><div class="bbody">${body(c.ms)}</div></div>`).join('');
+  if (fxQ === 4) {
+    const champ = B[6][0].w, o = champ && own[norm(champ.n)];
+    html += `<div class="bcol bchamp"><div class="bhead">Champion<small>Sun 3 Jan</small></div><div class="bbody"><div class="bpair single"><div class="bslot"><div class="bbox champ">${champ ? `<b>${esc(champ.n)}</b>${o ? `<span>${esc(o)}</span>` : ''}` : '<span class="mute">To be decided</span>'}</div></div></div></div></div>`;
+  }
+  $('#fxList').innerHTML = `<p class="small mute bhint">Swipe sideways for later rounds.</p><div class="bracket scroll"><div class="bcols">${html}</div></div>`;
+}
+
 function renderFixtures() {
   // Never rebuild the list under someone typing scores: wait until they leave it.
   if (fxTyping || $('#fxList').contains(document.activeElement)) { fxStale = true; return; }
   fxStale = false;
+  const isB = fxView === 'bracket';
+  $$('#fxview button').forEach((b) => { b.classList.toggle('on', b.dataset.v === fxView); b.setAttribute('aria-selected', b.dataset.v === fxView); });
+  $('#rtabs').hidden = isB; $('#bqtabs').hidden = !isB; $('#fxNote').hidden = isB;
   $('#rtabs').innerHTML = RN.map(([l, d], r) => {
     const done = B[r] ? B[r].filter((m) => m.w).length : 0;
     return `<button data-r="${r}" class="${r === fxRound ? 'on' : ''}">${l}<small>${d} · ${done}/${64 >> r}</small></button>`;
@@ -296,6 +334,7 @@ function renderFixtures() {
   }
   const show = $('#fshow').value, n = 64 >> fxRound, q = norm($('#fq').value);
   const mine = new Set(PK.filter((k) => k.pid === ME).map((k) => norm(rawById(k.player)?.name)));
+  if (isB) { renderBracket(own, mine, q, show); return; }
   // Matches still to play come first, in order of play (grouped by session), then any
   // not yet scheduled, then finished matches at the bottom in the same order.
   const list = B[fxRound].filter((m) => {
@@ -797,6 +836,12 @@ $('#copyTxt').addEventListener('click', async () => {
 $('#rtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-r]'); if (b) { fxRound = +b.dataset.r; renderFixtures(); } });
 $('#fq').addEventListener('input', renderFixtures);
 $('#fshow').addEventListener('change', renderFixtures);
+$('#fxview').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  fxView = b.dataset.v; try { localStorage.setItem('darts-sweepstake:fxview', fxView); } catch {}
+  renderFixtures();
+});
+$('#bqtabs').addEventListener('click', (e) => { const b = e.target.closest('button[data-q]'); if (b) { fxQ = +b.dataset.q; renderFixtures(); } });
 $('#me').addEventListener('change', (e) => { setMe(e.target.value); if (e.target.value) toast('Saved on this phone — your card is now at the top'); });
 $('#fxList').addEventListener('change', (e) => {
   const inp = e.target.closest('input[data-k]'), card = e.target.closest('.match');
