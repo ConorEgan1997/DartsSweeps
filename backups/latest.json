@@ -715,10 +715,28 @@
     "nb": "Jeffrey de Zwaan",
     "t": 1797090829109
    },
+   "0-32": {
+    "a": 3,
+    "aa": 100.95,
+    "ab": 78.02,
+    "b": 0,
+    "na": "Gian van Veen",
+    "nb": "Fred Krueger",
+    "t": 1797201635572
+   },
+   "0-38": {
+    "a": 3,
+    "aa": 93.94,
+    "ab": 77.89,
+    "b": 0,
+    "na": "Gary Anderson",
+    "nb": "Jurjen van der Velde",
+    "t": 1797201635572
+   },
    "0-4": {
     "a": 2,
-    "aa": 93.48,
-    "ab": 89.06,
+    "aa": 96.58,
+    "ab": 91.98,
     "b": 3,
     "na": "Chris Dobey",
     "nb": "Cor Dekker",
@@ -732,6 +750,24 @@
     "na": "Niels Zonneveld",
     "nb": "Gary Mawson",
     "t": 1797110559911
+   },
+   "0-43": {
+    "a": 1,
+    "aa": 85.23,
+    "ab": 87.22,
+    "b": 3,
+    "na": "Madars Razma",
+    "nb": "Paolo Nebrida",
+    "t": 1797201635572
+   },
+   "0-45": {
+    "a": 3,
+    "aa": 82.42,
+    "ab": 75.31,
+    "b": 0,
+    "na": "Lukas Wenig",
+    "nb": "Vicky Pruim",
+    "t": 1797201635572
    },
    "0-5": {
     "a": 3,
