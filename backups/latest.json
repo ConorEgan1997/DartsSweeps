@@ -706,6 +706,24 @@
     "nb": "Owen Bates",
     "t": 1797457017062
    },
+   "0-17": {
+    "a": 3,
+    "aa": 82.68,
+    "ab": 83.13,
+    "b": 2,
+    "na": "Bradley Brooks",
+    "nb": "Paul Krohne",
+    "t": 1797546033473
+   },
+   "0-19": {
+    "a": 3,
+    "aa": 92.25,
+    "ab": 88.36,
+    "b": 1,
+    "na": "Ritchie Edhouse",
+    "nb": "Darius Labanauskas",
+    "t": 1797521781796
+   },
    "0-2": {
     "a": 3,
     "aa": 96.96,
@@ -732,6 +750,24 @@
     "na": "James Hurrell",
     "nb": "Charlie Manby",
     "t": 1797408603397
+   },
+   "0-22": {
+    "a": 3,
+    "aa": 91.94,
+    "ab": 88.25,
+    "b": 0,
+    "na": "Jermaine Wattimena",
+    "nb": "Jesus Salate",
+    "t": 1797546033473
+   },
+   "0-23": {
+    "a": 3,
+    "aa": 88.27,
+    "ab": 86.1,
+    "b": 0,
+    "na": "Ricky Evans",
+    "nb": "Darryl Pilgrim",
+    "t": 1797549311103
    },
    "0-24": {
     "a": 2,
@@ -814,6 +850,15 @@
     "nb": "Andras Borbely",
     "t": 1797352190258
    },
+   "0-35": {
+    "a": 3,
+    "aa": 88.2,
+    "ab": 81.74,
+    "b": 0,
+    "na": "Mensur Suljovic",
+    "nb": "Stef Kosters",
+    "t": 1797514787811
+   },
    "0-37": {
     "a": 3,
     "aa": 93.6,
@@ -886,6 +931,15 @@
     "nb": "Paolo Nebrida",
     "t": 1797201635572
    },
+   "0-44": {
+    "a": 3,
+    "aa": 86.2,
+    "ab": 82.87,
+    "b": 0,
+    "na": "Stephen Bunting",
+    "nb": "Motomu Sakai",
+    "t": 1797526385319
+   },
    "0-45": {
     "a": 3,
     "aa": 82.42,
@@ -895,6 +949,15 @@
     "nb": "Vicky Pruim",
     "t": 1797201635572
    },
+   "0-46": {
+    "a": 3,
+    "aa": 88.92,
+    "ab": 88.83,
+    "b": 1,
+    "na": "Dirk van Duijvenbode",
+    "nb": "Rudie van Staden",
+    "t": 1797521781797
+   },
    "0-47": {
     "a": 3,
     "aa": 84.73,
@@ -903,6 +966,15 @@
     "na": "Raymond van Barneveld",
     "nb": "Gemma Hayter",
     "t": 1797457017062
+   },
+   "0-48": {
+    "a": 2,
+    "aa": 90.11,
+    "ab": 92.52,
+    "b": 3,
+    "na": "Gerwyn Price",
+    "nb": "Raymond Smith",
+    "t": 1797546033473
    },
    "0-49": {
     "a": 3,
