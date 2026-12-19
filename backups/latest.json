@@ -805,6 +805,15 @@
     "nb": "Haruki Muramatsu",
     "t": 1797292500374
    },
+   "0-28": {
+    "a": 3,
+    "aa": 95.98,
+    "ab": 86.41,
+    "b": 1,
+    "na": "Martin Schindler",
+    "nb": "Mario Vandenbogaerde",
+    "t": 1797618194710
+   },
    "0-29": {
     "a": 3,
     "aa": 80.93,
@@ -840,6 +849,15 @@
     "na": "Gian van Veen",
     "nb": "Fred Krueger",
     "t": 1797201635572
+   },
+   "0-33": {
+    "a": 1,
+    "aa": 89,
+    "ab": 99.17,
+    "b": 3,
+    "na": "Peter Wright",
+    "nb": "Henry Coates",
+    "t": 1797613368477
    },
    "0-34": {
     "a": 3,
@@ -1003,6 +1021,15 @@
     "nb": "Tom Bissell",
     "t": 1797461667323
    },
+   "0-51": {
+    "a": 2,
+    "aa": 91.28,
+    "ab": 90.99,
+    "b": 3,
+    "na": "Brendan Dolan",
+    "nb": "Ryuta Arihara",
+    "t": 1797604609205
+   },
    "0-52": {
     "a": 3,
     "aa": 95.96,
@@ -1011,6 +1038,33 @@
     "na": "Ryan Searle",
     "nb": "Tom Sykes",
     "t": 1797408603397
+   },
+   "0-53": {
+    "a": 0,
+    "aa": 84.27,
+    "ab": 86.8,
+    "b": 3,
+    "na": "Mickey Mansell",
+    "nb": "Cam Crabtree",
+    "t": 1797630460407
+   },
+   "0-57": {
+    "a": 3,
+    "aa": 94.46,
+    "ab": 85.28,
+    "b": 1,
+    "na": "Keane Barry",
+    "nb": "Fallon Sherrock",
+    "t": 1797630460407
+   },
+   "0-58": {
+    "a": 3,
+    "aa": 89.49,
+    "ab": 81.87,
+    "b": 2,
+    "na": "Ryan Joyce",
+    "nb": "Leon Weber",
+    "t": 1797609657599
    },
    "0-6": {
     "a": 3,
