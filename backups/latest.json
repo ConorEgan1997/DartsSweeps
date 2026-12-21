@@ -679,6 +679,15 @@
     "nb": "David Fidler",
     "t": 1797032259397
    },
+   "0-12": {
+    "a": 3,
+    "aa": 104.56,
+    "ab": 94.95,
+    "b": 1,
+    "na": "Nathan Aspinall",
+    "nb": "Jimmy van Schie",
+    "t": 1797816696967
+   },
    "0-13": {
     "a": 3,
     "aa": 93.24,
@@ -696,6 +705,15 @@
     "na": "Rob Cross",
     "nb": "Derek Coulson",
     "t": 1797292500373
+   },
+   "0-15": {
+    "a": 3,
+    "aa": 92.34,
+    "ab": 89.43,
+    "b": 0,
+    "na": "Ricardo Pietreczko",
+    "nb": "Daniel Klose",
+    "t": 1797816696967
    },
    "0-16": {
     "a": 3,
@@ -1075,6 +1093,15 @@
     "nb": "Cam Crabtree",
     "t": 1797630460407
    },
+   "0-54": {
+    "a": 3,
+    "aa": 97.54,
+    "ab": 85.96,
+    "b": 1,
+    "na": "Luke Woodhouse",
+    "nb": "Ben Robb",
+    "t": 1797816696967
+   },
    "0-55": {
     "a": 0,
     "aa": 86.48,
@@ -1110,6 +1137,15 @@
     "na": "Ryan Joyce",
     "nb": "Leon Weber",
     "t": 1797609657599
+   },
+   "0-59": {
+    "a": 2,
+    "aa": 84.54,
+    "ab": 85.88,
+    "b": 3,
+    "na": "Mike De Decker",
+    "nb": "Nitin Kumar",
+    "t": 1797816696967
    },
    "0-6": {
     "a": 3,
@@ -1182,6 +1218,78 @@
     "na": "Gabriel Clemens",
     "nb": "Mal Cuming",
     "t": 1797132441303
+   },
+   "1-0": {
+    "a": 3,
+    "aa": 96.09,
+    "ab": 87.84,
+    "b": 0,
+    "na": "Luke Littler",
+    "nb": "Adam Sevada",
+    "t": 1797816696967
+   },
+   "1-1": {
+    "a": 0,
+    "aa": 96.34,
+    "ab": 93.85,
+    "b": 3,
+    "na": "Joe Cullen",
+    "nb": "Scott Williams",
+    "t": 1797816696967
+   },
+   "1-11": {
+    "a": 3,
+    "aa": 89.56,
+    "ab": 88.19,
+    "b": 0,
+    "na": "Jermaine Wattimena",
+    "nb": "Ricky Evans",
+    "t": 1797816696967
+   },
+   "1-13": {
+    "a": 3,
+    "aa": 92.6,
+    "ab": 90.11,
+    "b": 1,
+    "na": "Andrew Gilding",
+    "nb": "Haruki Muramatsu",
+    "t": 1797816696967
+   },
+   "1-2": {
+    "a": 3,
+    "aa": 88.08,
+    "ab": 88.76,
+    "b": 1,
+    "na": "Cor Dekker",
+    "nb": "Ian White",
+    "t": 1797816696967
+   },
+   "1-3": {
+    "a": 3,
+    "aa": 100.3,
+    "ab": 94.03,
+    "b": 1,
+    "na": "Kevin Doets",
+    "nb": "Connor Scutt",
+    "t": 1797816696967
+   },
+   "1-4": {
+    "a": 3,
+    "aa": 97.88,
+    "ab": 89.59,
+    "b": 2,
+    "na": "Beau Greaves",
+    "nb": "Gabriel Clemens",
+    "t": 1797816696967
+   },
+   "1-5": {
+    "a": 3,
+    "aa": 99.12,
+    "ab": 91.79,
+    "b": 2,
+    "na": "Jack Drayton",
+    "nb": "Jeffrey de Graaf",
+    "t": 1797816696967
    }
   },
   "wiki": "2027 PDC World Darts Championship"
