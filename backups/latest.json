@@ -1237,6 +1237,15 @@
     "nb": "Scott Williams",
     "t": 1797816696967
    },
+   "1-10": {
+    "a": 3,
+    "aa": 94.95,
+    "ab": 94.38,
+    "b": 1,
+    "na": "Adam Gawlas",
+    "nb": "Charlie Manby",
+    "t": 1797915075839
+   },
    "1-11": {
     "a": 3,
     "aa": 89.56,
@@ -1246,6 +1255,15 @@
     "nb": "Ricky Evans",
     "t": 1797816696967
    },
+   "1-12": {
+    "a": 2,
+    "aa": 96.13,
+    "ab": 96,
+    "b": 3,
+    "na": "Joe Hunt",
+    "nb": "Archie Self",
+    "t": 1797915075839
+   },
    "1-13": {
     "a": 3,
     "aa": 92.6,
@@ -1254,6 +1272,24 @@
     "na": "Andrew Gilding",
     "nb": "Haruki Muramatsu",
     "t": 1797816696967
+   },
+   "1-14": {
+    "a": 3,
+    "aa": 94.88,
+    "ab": 94.88,
+    "b": 0,
+    "na": "Martin Schindler",
+    "nb": "Karel Sedlacek",
+    "t": 1797915075839
+   },
+   "1-15": {
+    "a": 3,
+    "aa": 93.76,
+    "ab": 84.28,
+    "b": 1,
+    "na": "Krzysztof Ratajski",
+    "nb": "Christian Perez",
+    "t": 1797868467634
    },
    "1-2": {
     "a": 3,
@@ -1290,6 +1326,42 @@
     "na": "Jack Drayton",
     "nb": "Jeffrey de Graaf",
     "t": 1797816696967
+   },
+   "1-6": {
+    "a": 1,
+    "aa": 97.09,
+    "ab": 90.96,
+    "b": 3,
+    "na": "Nathan Aspinall",
+    "nb": "Callan Rydz",
+    "t": 1797915075839
+   },
+   "1-7": {
+    "a": 3,
+    "aa": 98.36,
+    "ab": 88.47,
+    "b": 0,
+    "na": "Rob Cross",
+    "nb": "Ricardo Pietreczko",
+    "t": 1797915075839
+   },
+   "1-8": {
+    "a": 3,
+    "aa": 98.58,
+    "ab": 90.79,
+    "b": 0,
+    "na": "Luke Humphries",
+    "nb": "Bradley Brooks",
+    "t": 1797915075839
+   },
+   "1-9": {
+    "a": 2,
+    "aa": 95.21,
+    "ab": 95.48,
+    "b": 3,
+    "na": "William O'Connor",
+    "nb": "Ritchie Edhouse",
+    "t": 1797868467634
    }
   },
   "wiki": "2027 PDC World Darts Championship"
