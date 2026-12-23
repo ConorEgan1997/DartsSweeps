@@ -192,6 +192,7 @@ function render() {
   }).join('');
   renderGrid();
   renderPayouts();
+  renderRemaining();
   renderFixtures();
   renderDrawInfo();
   if (admin) { renderResults(); renderParts(); renderPlayers(); renderSettings(); }
@@ -240,6 +241,39 @@ function renderGrid() {
   $('#legend').innerHTML = '<span><i style="background:var(--alive);border:1px solid var(--green)"></i>Still in</span>' +
     STAGES.map((s) => `<span><i style="background:${s.c}"></i>${s.v >= 7 ? s.l : s.l + ' exit'}</span>`).join('');
 }
+
+/* ================================================================ players remaining */
+let remCat = '';
+function nextMatch(p) {
+  if (!p.reached || p.exit) return null;
+  const m = B[p.reached - 1].find((x) => (x.a && norm(x.a.n) === norm(p.name)) || (x.b && norm(x.b.n) === norm(p.name)));
+  if (!m) return null;
+  const meA = m.a && norm(m.a.n) === norm(p.name), opp = meA ? m.b : m.a;
+  return { opp: opp ? opp.n : (m.r ? tbdLabel(m.r, m.i, meA ? 1 : 0) : 'TBD'), sc: schedOf(m) };
+}
+function renderRemaining() {
+  const alive = EP.filter((p) => !p.exit || p.exit === 8);
+  const count = (k) => alive.filter((p) => !k || p.cat === k).length;
+  $('#remCat').innerHTML = [['', 'All'], ...CATS.map((c) => [c.k, c.k === 'pt' ? 'Pro Tour' : c.s])]
+    .map(([k, l]) => `<button role="tab" data-c="${k}" class="${k === remCat ? 'on' : ''}" aria-selected="${k === remCat}">${l} <span class="n">${count(k)}</span></button>`).join('');
+  const hide = $('#remDrawn').checked;
+  const rows = alive.filter((p) => (!remCat || p.cat === remCat) && (!hide || ownerOf(p.id))).sort(cmp);
+  if (!S.players.length) { $('#remList').innerHTML = '<li class="empty-state">No players yet.</li>'; return; }
+  if (!rows.length) { $('#remList').innerHTML = '<li class="empty-state">Nobody left here.</li>'; return; }
+  let pos = 0, prev = null;
+  $('#remList').innerHTML = rows.map((p, i) => {
+    if (!prev || cmp(prev, p) !== 0) pos = i + 1; // equal stage and average share a position
+    prev = p;
+    const o = ownerOf(p.id), mine = o && o.pid === ME, nm = nextMatch(p);
+    const next = p.exit === 8 ? 'World champion' : nm ? `Next: ${nm.opp}${nm.sc ? ' · ' + sessLabel(nm.sc) : ''}` : '';
+    return `<li class="${mine ? 'mine' : ''}${!o ? ' undrawn' : ''}"><span class="pos">${pos}</span>
+      <span class="who"><b>${esc(p.name)}</b> <span class="cat c-${p.cat}">${CAT[p.cat].s}</span><br>
+      <span class="own2">${o ? esc(partName(o.pid)) + (mine ? ' <span class="you">You</span>' : '') : 'Not drawn'}</span>${next ? ` <span class="nx">· ${esc(next)}</span>` : ''}</span>
+      <span class="st"><b>${esc(stageTxt(p))}</b>${p.avg ? `<br><span class="mute">avg ${esc(p.avg)}</span>` : ''}</span></li>`;
+  }).join('');
+}
+$('#remCat').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) { remCat = b.dataset.c; renderRemaining(); } });
+$('#remDrawn').addEventListener('change', renderRemaining);
 
 /* ================================================================ fixtures view */
 function ownMap() {

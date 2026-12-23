@@ -31,6 +31,7 @@
 <div class="tabbar"><div class="wrap">
   <nav class="tabs" id="tabs">
       <button data-v="standings" class="on">Standings</button>
+      <button data-v="remaining">Players</button>
       <button data-v="fixtures">Fixtures</button>
       <button data-v="draw">The draw</button>
       <button data-v="results" class="adm" hidden>Results</button>
@@ -54,6 +55,14 @@
     <div id="grid"></div>
     <div class="legend" id="legend"></div>
     <section class="payouts" id="payouts" aria-labelledby="payH"></section>
+  </div></section>
+
+  <section class="band view" id="v-remaining"><div class="wrap">
+    <h2>Players remaining</h2>
+    <p class="small mute" style="margin:2px 0 12px">Furthest round first, then highest average: the top of the Pro Tour and International lists is who's leading that prize.</p>
+    <div class="seg remcat" id="remCat" role="tablist" aria-label="Category"></div>
+    <label class="row small" style="gap:6px;margin:10px 0 4px"><input type="checkbox" id="remDrawn" style="min-height:0;width:20px;height:20px"> Hide players nobody drew</label>
+    <ol class="remlist" id="remList"></ol>
   </div></section>
 
   <section class="band view" id="v-fixtures"><div class="wrap">
