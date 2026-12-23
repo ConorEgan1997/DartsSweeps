@@ -30,6 +30,12 @@ jobs:
         run: |
           mkdir _site
           cp -r index.html manifest.webmanifest icons css js .nojekyll _site/
+      - name: Stamp files with this version (so phones never mix old and new files)
+        run: |
+          V="${GITHUB_SHA::8}"
+          sed -i -e "s#\"css/app.css\"#\"css/app.css?v=$V\"#" -e "s#\"js/app.js\"#\"js/app.js?v=$V\"#" _site/index.html
+          sed -i -E "s#from '\./([A-Za-z0-9_-]+)\.js'#from './\1.js?v=$V'#g" _site/js/*.js
+          grep -c "?v=$V" _site/index.html _site/js/app.js _site/js/store.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
