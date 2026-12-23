@@ -1291,6 +1291,42 @@
     "nb": "Christian Perez",
     "t": 1797868467634
    },
+   "1-16": {
+    "a": 3,
+    "aa": 103.64,
+    "ab": 92.78,
+    "b": 0,
+    "na": "Gian van Veen",
+    "nb": "Henry Coates",
+    "t": 1797977102257
+   },
+   "1-17": {
+    "a": 3,
+    "aa": 96.4,
+    "ab": 96.31,
+    "b": 2,
+    "na": "Daryl Gurney",
+    "nb": "Mensur Suljovic",
+    "t": 1797965325790
+   },
+   "1-18": {
+    "a": 1,
+    "aa": 94.35,
+    "ab": 97.18,
+    "b": 3,
+    "na": "Danny Noppert",
+    "nb": "Justin Hood",
+    "t": 1797965325790
+   },
+   "1-19": {
+    "a": 3,
+    "aa": 98.18,
+    "ab": 89.25,
+    "b": 0,
+    "na": "Gary Anderson",
+    "nb": "Michael Smith",
+    "t": 1797977102257
+   },
    "1-2": {
     "a": 3,
     "aa": 88.08,
@@ -1299,6 +1335,42 @@
     "na": "Cor Dekker",
     "nb": "Ian White",
     "t": 1797816696967
+   },
+   "1-20": {
+    "a": 3,
+    "aa": 102,
+    "ab": 92.35,
+    "b": 1,
+    "na": "Ross Smith",
+    "nb": "Rob Owen",
+    "t": 1797983398652
+   },
+   "1-21": {
+    "a": 3,
+    "aa": 88.24,
+    "ab": 86.58,
+    "b": 2,
+    "na": "Niels Zonneveld",
+    "nb": "Paolo Nebrida",
+    "t": 1797965325790
+   },
+   "1-22": {
+    "a": 3,
+    "aa": 93.19,
+    "ab": 83.81,
+    "b": 0,
+    "na": "Stephen Bunting",
+    "nb": "Lukas Wenig",
+    "t": 1797965325790
+   },
+   "1-23": {
+    "a": 1,
+    "aa": 93.54,
+    "ab": 93.33,
+    "b": 3,
+    "na": "Dirk van Duijvenbode",
+    "nb": "Raymond van Barneveld",
+    "t": 1797977102257
    },
    "1-3": {
     "a": 3,
