@@ -58,9 +58,12 @@ const pById = (id) => EP.find((p) => p.id === id);
 const playerName = (id) => rawById(id)?.name || '(removed)';
 const pickOf = (pid, cat, slot) => PK.find((k) => k.pid === pid && k.cat === cat && k.slot === slot);
 const ownerOf = (plid) => PK.find((k) => k.player === plid);
-const val = (p) => (!p ? -1 : p.exit ? p.exit : 7.5);
+// How far a player has got: out in round k = k; still in and playing in round k = k + 0.5
+// (so being through to a later round beats waiting to play an earlier one); winner = 8.
+const val = (p) => (!p ? -1 : p.exit ? p.exit : p.reached ? p.reached + 0.5 : 1.5);
 const cmp = (a, b) => val(b) - val(a) || (b?.avg || 0) - (a?.avg || 0);
-const stageTxt = (p) => (p.exit ? STAGE[p.exit].l : 'Still in');
+const ROUND_IN = ['', 'in round 1', 'in round 2', 'in round 3', 'in round 4', 'in the quarter-finals', 'in the semi-finals', 'in the final'];
+const stageTxt = (p) => (p.exit ? STAGE[p.exit].l : p.reached ? ROUND_IN[p.reached].replace(/^i/, 'I') : 'Still in');
 
 function normalizeMain(d) {
   const o = Object.assign(blankMain(), d || {});
@@ -110,7 +113,8 @@ function derive() {
   }
   // tournament progress, from the fixtures
   B = bracket(); DI = {};
-  for (const m of B[0]) for (const p of [m.a, m.b]) if (p) DI[norm(p.n)] = { exit: 0, avgs: [] };
+  for (const m of B[0]) for (const p of [m.a, m.b]) if (p) DI[norm(p.n)] = { exit: 0, avgs: [], reached: 1 };
+  B.forEach((ms, r) => ms.forEach((m) => [m.a, m.b].forEach((p) => { if (p && DI[norm(p.n)]) DI[norm(p.n)].reached = Math.max(DI[norm(p.n)].reached, r + 1); })));
   for (const ms of B) for (const m of ms) {
     if (m.a && m.aa != null) DI[norm(m.a.n)]?.avgs.push(+m.aa);
     if (m.b && m.ab != null) DI[norm(m.b.n)]?.avgs.push(+m.ab);
@@ -121,7 +125,7 @@ function derive() {
     const d = DI[norm(p.name)];
     if (!d) return p;
     const auto = d.avgs.length > 0;
-    return { ...p, exit: d.exit, avg: auto ? Math.round((d.avgs.reduce((x, y) => x + y, 0) / d.avgs.length) * 100) / 100 : p.avg, linked: true, avgAuto: auto };
+    return { ...p, exit: d.exit, reached: d.reached, avg: auto ? Math.round((d.avgs.reduce((x, y) => x + y, 0) / d.avgs.length) * 100) / 100 : p.avg, linked: true, avgAuto: auto };
   });
 }
 
