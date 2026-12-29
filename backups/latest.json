@@ -1525,6 +1525,24 @@
     "nb": "Kevin Doets",
     "t": 1798387850759
    },
+   "2-10": {
+    "a": 4,
+    "aa": 102.92,
+    "ab": 99.94,
+    "b": 1,
+    "na": "Ross Smith",
+    "nb": "Niels Zonneveld",
+    "t": 1798494189776
+   },
+   "2-12": {
+    "a": 4,
+    "aa": 99.41,
+    "ab": 87.54,
+    "b": 1,
+    "na": "Alan Soutar",
+    "nb": "Niko Springer",
+    "t": 1798483508220
+   },
    "2-2": {
     "a": 4,
     "aa": 98.97,
@@ -1543,6 +1561,15 @@
     "nb": "Rob Cross",
     "t": 1798395748254
    },
+   "2-4": {
+    "a": 4,
+    "aa": 102.32,
+    "ab": 93.72,
+    "b": 0,
+    "na": "Luke Humphries",
+    "nb": "Ritchie Edhouse",
+    "t": 1798494189776
+   },
    "2-5": {
     "a": 2,
     "aa": 88.79,
@@ -1552,6 +1579,15 @@
     "nb": "Jermaine Wattimena",
     "t": 1798387850759
    },
+   "2-6": {
+    "a": 2,
+    "aa": 92.19,
+    "ab": 96.64,
+    "b": 4,
+    "na": "Archie Self",
+    "nb": "Andrew Gilding",
+    "t": 1798483508220
+   },
    "2-7": {
     "a": 4,
     "aa": 98.98,
@@ -1560,6 +1596,24 @@
     "na": "Martin Schindler",
     "nb": "Krzysztof Ratajski",
     "t": 1798408719174
+   },
+   "2-8": {
+    "a": 3,
+    "aa": 94.83,
+    "ab": 96.36,
+    "b": 4,
+    "na": "Gian van Veen",
+    "nb": "Daryl Gurney",
+    "t": 1798497856661
+   },
+   "2-9": {
+    "a": 1,
+    "aa": 93.44,
+    "ab": 103.23,
+    "b": 4,
+    "na": "Justin Hood",
+    "nb": "Gary Anderson",
+    "t": 1798483508220
    }
   },
   "wiki": "2027 PDC World Darts Championship"
