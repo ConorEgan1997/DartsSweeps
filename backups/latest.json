@@ -1534,6 +1534,15 @@
     "nb": "Niels Zonneveld",
     "t": 1798494189776
    },
+   "2-11": {
+    "a": 4,
+    "aa": 98.32,
+    "ab": 92.79,
+    "b": 1,
+    "na": "Stephen Bunting",
+    "nb": "Raymond van Barneveld",
+    "t": 1798572409026
+   },
    "2-12": {
     "a": 4,
     "aa": 99.41,
@@ -1542,6 +1551,33 @@
     "na": "Alan Soutar",
     "nb": "Niko Springer",
     "t": 1798483508220
+   },
+   "2-13": {
+    "a": 4,
+    "aa": 93.58,
+    "ab": 88.53,
+    "b": 2,
+    "na": "Cam Crabtree",
+    "nb": "Man Lok Leung",
+    "t": 1798552508897
+   },
+   "2-14": {
+    "a": 2,
+    "aa": 89.99,
+    "ab": 92.29,
+    "b": 4,
+    "na": "Michael van Gerwen",
+    "nb": "Ryan Joyce",
+    "t": 1798576026317
+   },
+   "2-15": {
+    "a": 2,
+    "aa": 88.19,
+    "ab": 93.52,
+    "b": 4,
+    "na": "Max Hopp",
+    "nb": "Dave Chisnall",
+    "t": 1798572409027
    },
    "2-2": {
     "a": 4,
@@ -1614,6 +1650,24 @@
     "na": "Justin Hood",
     "nb": "Gary Anderson",
     "t": 1798483508220
+   },
+   "3-0": {
+    "a": 4,
+    "aa": 103.46,
+    "ab": 90.79,
+    "b": 1,
+    "na": "Luke Littler",
+    "nb": "Cor Dekker",
+    "t": 1798585796548
+   },
+   "3-1": {
+    "a": 2,
+    "aa": 90.96,
+    "ab": 103.48,
+    "b": 4,
+    "na": "Beau Greaves",
+    "nb": "Rob Cross",
+    "t": 1798580936950
    }
   },
   "wiki": "2027 PDC World Darts Championship"
